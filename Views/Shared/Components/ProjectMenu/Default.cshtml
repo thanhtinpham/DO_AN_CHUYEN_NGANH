@@ -1,0 +1,30 @@
+@model List<WEBSITE_QLVLXD.Models.DanhMucDuAn>
+
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle px-3 py-2 rounded-lg" href="#" id="dropdownProjects" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-project-diagram me-1"></i>
+        Dự án
+    </a>
+    <ul class="dropdown-menu border-0 shadow-lg rounded-xl mt-2" aria-labelledby="dropdownProjects">
+        <li><h6 class="dropdown-header text-primary font-semibold">Loại dự án</h6></li>
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var danhMuc in Model)
+            {
+                <li>
+                    <a class="dropdown-item py-2 px-4 rounded-lg" asp-controller="Projects" asp-action="Index" asp-route-maDMDA="@danhMuc.MaDMDA">
+                        <i class="fas fa-folder text-primary me-2"></i>@danhMuc.TenDMDA
+                    </a>
+                </li>
+            }
+        }
+        else
+        {
+            <li>
+                <span class="dropdown-item py-2 px-4 text-muted">
+                    <i class="fas fa-info-circle me-2"></i>Chưa có danh mục dự án
+                </span>
+            </li>
+        }
+    </ul>
+</li>

@@ -1,0 +1,563 @@
+@model WEBSITE_QLVLXD.Models.User
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+    var userStats = ViewBag.UserStats;
+}
+
+<div class="profile-page">
+    <!-- Profile Header -->
+    <section class="profile-header py-5 bg-gradient-primary text-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center">
+                    <div class="profile-avatar mx-auto mb-3">
+                        <div class="avatar-circle bg-white text-primary d-flex align-items-center justify-content-center">
+                            <i class="fas fa-user fa-3x"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h1 class="display-6 font-bold mb-2">@Model.HoTen</h1>
+                    <p class="lead mb-2">
+                        <i class="fas fa-envelope me-2"></i>@Model.Email
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-id-card me-2"></i>Mã người dùng: @Model.Ma
+                    </p>
+                    <span class="badge @(Model.Quyen == "Admin" ? "bg-danger" : "bg-success") fs-6">
+                        <i class="fas @(Model.Quyen == "Admin" ? "fa-crown" : "fa-user") me-1"></i>
+                        @Model.Quyen
+                    </span>
+                </div>
+                <div class="col-md-3 text-md-end">
+                    <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                        <i class="fas fa-edit me-2"></i>Chỉnh sửa
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Cards -->
+    <section class="profile-stats py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="stat-card bg-primary text-white rounded-xl p-4 h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon me-3">
+                                <i class="fas fa-project-diagram fa-2x"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number h3 font-bold mb-0">@userStats.TotalProjects</div>
+                                <div class="stat-label">Dự án</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="stat-card bg-success text-white rounded-xl p-4 h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon me-3">
+                                <i class="fas fa-shopping-cart fa-2x"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number h3 font-bold mb-0">@userStats.TotalOrders</div>
+                                <div class="stat-label">Đơn hàng</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="stat-card bg-warning text-white rounded-xl p-4 h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon me-3">
+                                <i class="fas fa-dollar-sign fa-2x"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number h3 font-bold mb-0" id="totalSpent">@userStats.TotalSpent.ToString("N0")₫</div>
+                                <div class="stat-label">Tổng chi tiêu</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Content -->
+    <section class="profile-content py-4">
+        <div class="container">
+            <div class="row">
+                <!-- Profile Info -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card border-0 shadow-lg rounded-xl">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user-circle me-2"></i>Thông tin cá nhân
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="profile-info">
+                                <div class="info-item mb-3">
+                                    <label class="text-muted text-sm">Họ tên</label>
+                                    <div class="font-semibold">@(Model.HoTen ?? "Chưa cập nhật")</div>
+                                </div>
+                                <div class="info-item mb-3">
+                                    <label class="text-muted text-sm">Email</label>
+                                    <div class="font-semibold">@Model.Email</div>
+                                </div>
+                                <div class="info-item mb-3">
+                                    <label class="text-muted text-sm">Tên đăng nhập</label>
+                                    <div class="font-semibold">@(Model.TenDangNhap ?? "N/A")</div>
+                                </div>
+                                <div class="info-item mb-3">
+                                    <label class="text-muted text-sm">Địa chỉ</label>
+                                    <div class="font-semibold">@(Model.DiaChi ?? "Chưa cập nhật")</div>
+                                </div>
+                                <div class="info-item mb-3">
+                                    <label class="text-muted text-sm">Số điện thoại</label>
+                                    <div class="font-semibold">@(Model.SDT?.ToString() ?? "Chưa cập nhật")</div>
+                                </div>
+                            </div>
+                            <div class="profile-actions mt-4">
+                                <button class="btn btn-primary w-100 mb-2" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                                    <i class="fas fa-edit me-2"></i>Chỉnh sửa thông tin
+                                </button>
+                                <a href="@Url.Action("ChangePassword")" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-key me-2"></i>Đổi mật khẩu
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Tabs -->
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-lg rounded-xl">
+                        <div class="card-header bg-white border-0 p-4">
+                            <ul class="nav nav-tabs card-header-tabs" id="profileTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="projects-tab" data-bs-toggle="tab" data-bs-target="#projects" type="button" role="tab">
+                                        <i class="fas fa-project-diagram me-2"></i>Dự án của tôi
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">
+                                        <i class="fas fa-shopping-cart me-2"></i>Đơn hàng
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="tab-content" id="profileTabsContent">
+                                <!-- Projects Tab -->
+                                <div class="tab-pane fade show active" id="projects" role="tabpanel">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-project-diagram text-primary me-2"></i>Dự án của tôi
+                                        </h5>
+                                        <div>
+                                            <a href="@Url.Action("CreateProject", "Profile")" class="btn btn-success btn-sm me-2">
+                                                <i class="fas fa-plus me-1"></i>Tạo mới
+                                            </a>
+                                            <button class="btn btn-primary btn-sm" onclick="refreshProjects()">
+                                                <i class="fas fa-sync-alt me-1"></i>Làm mới
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="projectsTable">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Mã dự án</th>
+                                                    <th>Tên dự án</th>
+                                                    <th>Địa điểm</th>
+                                                    <th>Danh mục</th>
+                                                    <th>Trạng thái</th>
+                                                    <th>Ngày tạo</th>
+                                                    <th>Thao tác</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td colspan="7" class="text-center">
+                                                        <div class="spinner-border text-primary" role="status">
+                                                            <span class="visually-hidden">Đang tải...</span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Orders Tab -->
+                                <div class="tab-pane fade" id="orders" role="tabpanel">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-shopping-cart text-success me-2"></i>Lịch sử đơn hàng
+                                        </h5>
+                                        <button class="btn btn-success btn-sm" onclick="refreshOrders()">
+                                            <i class="fas fa-sync-alt me-1"></i>Làm mới
+                                        </button>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover" id="ordersTable">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Mã đơn hàng</th>
+                                                    <th>Ngày đặt</th>
+                                                    <th>Tổng tiền</th>
+                                                    <th>Trạng thái</th>
+                                                    <th>Thanh toán</th>
+                                                    <th>Dự án</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td colspan="6" class="text-center">
+                                                        <div class="spinner-border text-success" role="status">
+                                                            <span class="visually-hidden">Đang tải...</span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editProfileModalLabel">
+                    <i class="fas fa-edit me-2"></i>Chỉnh sửa hồ sơ
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="UpdateProfile" method="post">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="HoTen" class="form-label">Họ tên</label>
+                            <input type="text" class="form-control" id="HoTen" name="HoTen" value="@Model.HoTen" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="Email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="Email" value="@Model.Email" readonly>
+                            <small class="text-muted">Email không thể thay đổi</small>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label for="DiaChi" class="form-label">Địa chỉ</label>
+                            <textarea class="form-control" id="DiaChi" name="DiaChi" rows="3">@Model.DiaChi</textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="SDT" class="form-label">Số điện thoại</label>
+                            <input type="number" class="form-control" id="SDT" name="SDT" value="@Model.SDT">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="TenDangNhap" class="form-label">Tên đăng nhập</label>
+                            <input type="text" class="form-control" id="TenDangNhap" value="@Model.TenDangNhap" readonly>
+                            <small class="text-muted">Tên đăng nhập không thể thay đổi</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Profile JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load initial data
+    refreshProjects();
+});
+
+// Refresh functions
+async function refreshProjects() {
+    try {
+        const response = await fetch('/Profile/GetMyProjects');
+        const projects = await response.json();
+        
+        const tbody = document.querySelector('#projectsTable tbody');
+        tbody.innerHTML = '';
+        
+        if (projects.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Chưa có dự án nào</td></tr>';
+            return;
+        }
+        
+        projects.forEach(project => {
+            const statusClass = getProjectStatusClass(project.trangThai);
+            const statusText = getProjectStatusText(project.trangThai);
+            const row = `
+                <tr>
+                    <td><span class="badge bg-primary">${project.maDA}</span></td>
+                    <td>${project.tenDA || 'N/A'}</td>
+                    <td>${project.diaDiem || 'N/A'}</td>
+                    <td><span class="badge bg-info">${project.danhMuc}</span></td>
+                    <td><span class="badge ${statusClass}">${statusText}</span></td>
+                    <td>${project.ngayTao ? new Date(project.ngayTao).toLocaleDateString('vi-VN') : 'N/A'}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button class="btn btn-outline-info" onclick="viewProject('${project.maDA}')" title="Xem chi tiết">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <a href="/Profile/EditProject/${project.maDA}" class="btn btn-outline-primary" title="Chỉnh sửa">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button class="btn btn-outline-danger" onclick="deleteProject('${project.maDA}', '${project.tenDA}')" title="Xóa">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    } catch (error) {
+        console.error('Error loading projects:', error);
+        document.querySelector('#projectsTable tbody').innerHTML = 
+            '<tr><td colspan="7" class="text-center text-danger">Lỗi khi tải dữ liệu</td></tr>';
+    }
+}
+
+async function refreshOrders() {
+    try {
+        const response = await fetch('/Profile/GetMyOrders');
+        const orders = await response.json();
+        
+        const tbody = document.querySelector('#ordersTable tbody');
+        tbody.innerHTML = '';
+        
+        if (orders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Chưa có đơn hàng nào</td></tr>';
+            return;
+        }
+        
+        orders.forEach(order => {
+            const statusClass = getStatusClass(order.trangThai);
+            const paymentClass = getPaymentStatusClass(order.trangThaiThanhToan);
+            const row = `
+                <tr>
+                    <td><span class="badge bg-warning">${order.maDH}</span></td>
+                    <td>${order.ngayDat ? new Date(order.ngayDat).toLocaleDateString('vi-VN') : 'N/A'}</td>
+                    <td>${order.tongTien ? formatCurrency(order.tongTien) : 'N/A'}</td>
+                    <td><span class="badge ${statusClass}">${order.trangThai || 'Chưa xác định'}</span></td>
+                    <td><span class="badge ${paymentClass}">${order.trangThaiThanhToan || 'Chưa xác định'}</span></td>
+                    <td>${order.projectName}</td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    } catch (error) {
+        console.error('Error loading orders:', error);
+        document.querySelector('#ordersTable tbody').innerHTML = 
+            '<tr><td colspan="6" class="text-center text-danger">Lỗi khi tải dữ liệu</td></tr>';
+    }
+}
+
+// Utility functions
+function formatCurrency(amount) {
+    return new Intl.NumberFormat('vi-VN', {
+        style: 'currency',
+        currency: 'VND'
+    }).format(amount);
+}
+
+function getStatusClass(status) {
+    switch(status) {
+        case 'Đã hoàn thành': return 'bg-success';
+        case 'Đang xử lý': return 'bg-warning';
+        case 'Đã hủy': return 'bg-danger';
+        default: return 'bg-secondary';
+    }
+}
+
+function getPaymentStatusClass(status) {
+    switch(status) {
+        case 'Đã thanh toán': return 'bg-success';
+        case 'Chưa thanh toán': return 'bg-warning';
+        case 'Đã hoàn tiền': return 'bg-info';
+        default: return 'bg-secondary';
+    }
+}
+
+// Project utility functions
+function getProjectStatusClass(status) {
+    switch(status) {
+        case 'DaDuyet': return 'bg-success';
+        case 'ChoDuyet': return 'bg-warning';
+        case 'TuChoi': return 'bg-danger';
+        case 'TamDung': return 'bg-secondary';
+        default: return 'bg-secondary';
+    }
+}
+
+function getProjectStatusText(status) {
+    switch(status) {
+        case 'DaDuyet': return 'Đã duyệt';
+        case 'ChoDuyet': return 'Chờ duyệt';
+        case 'TuChoi': return 'Từ chối';
+        case 'TamDung': return 'Tạm dừng';
+        default: return 'Không xác định';
+    }
+}
+
+// Project management functions
+function viewProject(projectId) {
+    window.open(`/Projects/Details/${projectId}`, '_blank');
+}
+
+async function deleteProject(projectId, projectName) {
+    if (!confirm(`Bạn có chắc muốn xóa dự án "${projectName}"?`)) {
+        return;
+    }
+
+    try {
+        const response = await fetch('/Profile/DeleteProject', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `id=${encodeURIComponent(projectId)}`
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification(result.message, 'success');
+            refreshProjects(); // Reload the projects table
+        } else {
+            showNotification(result.message, 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting project:', error);
+        showNotification('Có lỗi xảy ra khi xóa dự án!', 'error');
+    }
+}
+
+// Notification function
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    // Remove existing notifications
+    document.querySelectorAll('.notification-alert').forEach(el => el.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed notification-alert`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        <i class="fas ${icon} me-2"></i>${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+
+// Tab change handlers
+document.addEventListener('shown.bs.tab', function (event) {
+    const targetTab = event.target.getAttribute('data-bs-target');
+    
+    if (targetTab === '#orders') {
+        refreshOrders();
+    }
+});
+</script>
+
+<style>
+.profile-page .profile-avatar .avatar-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+}
+
+.profile-page .stat-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-page .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+    height: 100px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transform: translate(30px, -30px);
+}
+
+.profile-page .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+}
+
+.profile-page .info-item {
+    border-bottom: 1px solid #f1f3f4;
+    padding-bottom: 0.5rem;
+}
+
+.profile-page .info-item:last-child {
+    border-bottom: none;
+}
+
+.profile-page .nav-tabs .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.profile-page .nav-tabs .nav-link.active {
+    background-color: transparent;
+    border-bottom: 2px solid #ff6f00;
+    color: #ff6f00;
+}
+
+.profile-page .table th {
+    font-weight: 600;
+    color: #495057;
+    border-top: none;
+}
+
+.profile-page .badge {
+    font-size: 0.75rem;
+}
+
+@@media (max-width: 768px) {
+    .profile-page .profile-header .display-6 {
+        font-size: 1.75rem;
+    }
+    
+    .profile-page .stat-card {
+        margin-bottom: 1rem;
+    }
+}
+</style>

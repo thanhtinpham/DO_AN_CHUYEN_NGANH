@@ -1,0 +1,207 @@
+@model WEBSITE_QLVLXD.Models.DuAn
+@{
+    ViewData["Title"] = "Chỉnh sửa dự án";
+    var categories = ViewBag.Categories as List<WEBSITE_QLVLXD.Models.DanhMucDuAn>;
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>Chỉnh sửa dự án
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form id="editProjectForm" enctype="multipart/form-data">
+                        <div class="row">
+                            <!-- Mã dự án (readonly) -->
+                            <div class="col-md-6 mb-3">
+                                <label for="MaDA" class="form-label">Mã dự án</label>
+                                <input type="text" class="form-control" id="MaDA" value="@Model.MaDA" readonly>
+                            </div>
+
+                            <!-- Tên dự án -->
+                            <div class="col-md-6 mb-3">
+                                <label for="TenDA" class="form-label">Tên dự án <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="TenDA" name="TenDA" value="@Model.TenDA" required maxlength="100">
+                            </div>
+
+                            <!-- Danh mục dự án -->
+                            <div class="col-md-6 mb-3">
+                                <label for="MaDMDA" class="form-label">Danh mục dự án <span class="text-danger">*</span></label>
+                                <select class="form-select" id="MaDMDA" name="MaDMDA" required>
+                                    <option value="">-- Chọn danh mục --</option>
+                                    @if (categories != null)
+                                    {
+                                        @foreach (var category in categories)
+                                        {
+                                            @if (Model.MaDMDA == category.MaDMDA)
+                                            {
+                                                <option value="@category.MaDMDA" selected>@category.TenDMDA</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@category.MaDMDA">@category.TenDMDA</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Địa điểm -->
+                            <div class="col-md-6 mb-3">
+                                <label for="DiaDiem" class="form-label">Địa điểm</label>
+                                <input type="text" class="form-control" id="DiaDiem" name="DiaDiem" value="@Model.DiaDiem" maxlength="100" placeholder="Ví dụ: Hà Nội, TP.HCM...">
+                            </div>
+
+                            <!-- Thông tin dự án -->
+                            <div class="col-12 mb-3">
+                                <label for="ThongTin" class="form-label">Thông tin dự án</label>
+                                <textarea class="form-control" id="ThongTin" name="ThongTin" rows="4" maxlength="200" placeholder="Mô tả chi tiết về dự án...">@Model.ThongTin</textarea>
+                                <div class="form-text">Tối đa 200 ký tự</div>
+                            </div>
+
+                            <!-- Hình ảnh hiện tại -->
+                            @if (!string.IsNullOrEmpty(Model.HinhAnhDA))
+                            {
+                                <div class="col-12 mb-3">
+                                    <label class="form-label">Hình ảnh hiện tại</label>
+                                    <div>
+                                        @{
+                                            var currentImagePath = WEBSITE_QLVLXD.Helpers.ImageHelper.GetWebImagePath(Model.HinhAnhDA);
+                                        }
+                                        <img src="@currentImagePath" alt="@Model.TenDA" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Hình ảnh mới -->
+                            <div class="col-12 mb-3">
+                                <label for="hinhAnhFile" class="form-label">
+                                    @if (!string.IsNullOrEmpty(Model.HinhAnhDA))
+                                    {
+                                        <text>Thay đổi hình ảnh</text>
+                                    }
+                                    else
+                                    {
+                                        <text>Hình ảnh dự án</text>
+                                    }
+                                </label>
+                                <input type="file" class="form-control" id="hinhAnhFile" name="hinhAnhFile" accept="image/*">
+                                <div class="form-text">Chọn hình ảnh mới nếu muốn thay đổi (JPG, PNG, GIF)</div>
+                                
+                                <!-- Preview image -->
+                                <div id="imagePreview" class="mt-3" style="display: none;">
+                                    <img id="previewImg" src="" alt="Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("Index", "Projects")" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="btnSubmit">
+                                <i class="fas fa-save me-2"></i>Cập nhật
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Preview image when selected
+    $('#hinhAnhFile').change(function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                $('#previewImg').attr('src', e.target.result);
+                $('#imagePreview').show();
+            };
+            reader.readAsDataURL(file);
+        } else {
+            $('#imagePreview').hide();
+        }
+    });
+
+    // Character counter for ThongTin
+    $('#ThongTin').on('input', function() {
+        const maxLength = 200;
+        const currentLength = $(this).val().length;
+        const remaining = maxLength - currentLength;
+        
+        $(this).next('.form-text').text(`${remaining} ký tự còn lại`);
+        
+        if (remaining < 0) {
+            $(this).addClass('is-invalid');
+        } else {
+            $(this).removeClass('is-invalid');
+        }
+    });
+
+    // Form submission
+    $('#editProjectForm').submit(function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const btn = $('#btnSubmit');
+        const originalText = btn.html();
+        
+        // Disable button and show loading
+        btn.prop('disabled', true);
+        btn.html('<i class="fas fa-spinner fa-spin me-2"></i>Đang cập nhật...');
+        
+        $.ajax({
+            url: '@Url.Action("Edit", "Projects", new { id = Model.MaDA })',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    showNotification(response.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = '@Url.Action("Index", "Projects")';
+                    }, 1500);
+                } else {
+                    showNotification(response.message, 'error');
+                    btn.prop('disabled', false);
+                    btn.html(originalText);
+                }
+            },
+            error: function() {
+                showNotification('Có lỗi xảy ra khi cập nhật dự án!', 'error');
+                btn.prop('disabled', false);
+                btn.html(originalText);
+            }
+        });
+    });
+});
+
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    const notification = $(`
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+            <i class="fas ${icon} me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `);
+    
+    $('body').append(notification);
+    
+    setTimeout(() => {
+        notification.alert('close');
+    }, 3000);
+}
+</script>

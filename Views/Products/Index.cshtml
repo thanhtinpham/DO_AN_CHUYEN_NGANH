@@ -1,0 +1,401 @@
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Sản phẩm";
+    var selectedDanhMuc = ViewBag.SelectedDanhMuc as WEBSITE_QLVLXD.Models.DanhMucSanPham;
+    var danhMucSanPhams = ViewBag.DanhMucSanPhams as List<WEBSITE_QLVLXD.Models.DanhMucSanPham>;
+}
+
+<!-- Product Header -->
+<section class="product-header py-5">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    @if (selectedDanhMuc != null)
+                    {
+                        @selectedDanhMuc.TenDM
+                    }
+                    else
+                    {
+                        <text>Sản phẩm</text>
+                    }
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Page Title -->
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 font-bold text-primary mb-3">
+                    @if (selectedDanhMuc != null)
+                    {
+                        @selectedDanhMuc.TenDM
+                    }
+                    else
+                    {
+                        <text>Tất cả sản phẩm</text>
+                    }
+                </h1>
+                <p class="lead text-gray-600 mb-0">
+                    @if (selectedDanhMuc != null)
+                    {
+                        <text>Khám phá các sản phẩm @selectedDanhMuc.TenDM.ToLower() chất lượng cao</text>
+                    }
+                    else
+                    {
+                        <text>Khám phá tất cả các sản phẩm vật liệu xây dựng của chúng tôi</text>
+                    }
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="product-stats d-flex justify-content-md-end justify-content-center gap-4">
+                    <div class="stat-item">
+                        <div class="stat-number h4 font-bold text-primary mb-0">500+</div>
+                        <div class="stat-label text-sm text-gray-600">Sản phẩm</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number h4 font-bold text-success mb-0">100%</div>
+                        <div class="stat-label text-sm text-gray-600">Chất lượng</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Product Categories Filter -->
+<section class="product-filters py-4 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="filter-buttons d-flex flex-wrap gap-2">
+                    <a href="@Url.Action("Index")" class="btn @(selectedDanhMuc == null ? "btn-primary active" : "btn-outline-primary")">
+                        <i class="fas fa-th-large me-1"></i>Tất cả
+                    </a>
+                    @if (danhMucSanPhams != null)
+                    {
+                        @foreach (var danhMuc in danhMucSanPhams)
+                        {
+                            <a href="@Url.Action("Index", new { maDM = danhMuc.MaDM })" 
+                               class="btn @(selectedDanhMuc?.MaDM == danhMuc.MaDM ? "btn-primary active" : "btn-outline-primary")">
+                                <i class="fas fa-cube me-1"></i>@danhMuc.TenDM
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sort-controls d-flex justify-content-md-end mt-3 mt-md-0">
+                    <select class="form-select" style="max-width: 200px;">
+                        <option>Sắp xếp theo</option>
+                        <option>Giá thấp đến cao</option>
+                        <option>Giá cao đến thấp</option>
+                        <option>Tên A-Z</option>
+                        <option>Tên Z-A</option>
+                        <option>Mới nhất</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Products Grid -->
+<section class="py-5">
+    <div class="container">
+        @{
+            var sanPhams = ViewBag.SanPhams as List<WEBSITE_QLVLXD.Models.SanPham>;
+        }
+        
+        @if (sanPhams != null && sanPhams.Any())
+        {
+            <div class="row">
+                @foreach (var sanPham in sanPhams)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                        <div class="border bg-white h-100 product-card" onclick="goToProductDetails('@sanPham.MaSP')" style="cursor: pointer;">
+                            <!-- Ảnh sản phẩm -->
+                            <div style="height: 250px; overflow: hidden;">
+                                @{
+                                    var imagePath = WEBSITE_QLVLXD.Helpers.ImageHelper.GetWebImagePath(sanPham.HinhAnh);
+                                }
+                                <img src="@imagePath" 
+                                     alt="@sanPham.TenSP" 
+                                     style="width: 100%; height: 100%; object-fit: cover;">
+                            </div>
+                            
+                            <!-- Thông tin sản phẩm -->
+                            <div class="p-3">
+                                <div class="text-primary small mb-1">
+                                    @(selectedDanhMuc?.TenDM ?? "SẢN PHẨM")
+                                </div>
+                                <h6 class="mb-2 fw-bold">@sanPham.TenSP</h6>
+                                <p class="text-muted small mb-3">
+                                    @if (!string.IsNullOrEmpty(sanPham.MoTaSP))
+                                    {
+                                        @(sanPham.MoTaSP.Length > 60 ? sanPham.MoTaSP.Substring(0, 60) + "..." : sanPham.MoTaSP)
+                                    }
+                                    else
+                                    {
+                                        <text>Sản phẩm chất lượng cao, đáp ứng mọi nhu cầu xây dựng.</text>
+                                    }
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    @if (sanPham.GiaXuat.HasValue && sanPham.GiaXuat > 0)
+                                    {
+                                        <span class="text-danger fw-bold">@sanPham.GiaXuat.Value.ToString("N0") đ</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fw-bold">Liên hệ</span>
+                                    }
+                                    <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); addToCartFromGrid('@sanPham.MaSP')">
+                                        <i class="fas fa-cart-plus"></i> Thêm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <!-- No Products Found -->
+            <div class="row">
+                <div class="col-12 text-center py-5">
+                    <div class="no-products">
+                        <i class="fas fa-box-open fa-4x text-gray-400 mb-3"></i>
+                        <h4 class="text-gray-600 mb-2">Không tìm thấy sản phẩm</h4>
+                        <p class="text-gray-500">
+                            @if (selectedDanhMuc != null)
+                            {
+                                <text>Hiện tại chưa có sản phẩm nào trong danh mục "@selectedDanhMuc.TenDM".</text>
+                            }
+                            else
+                            {
+                                <text>Hiện tại chưa có sản phẩm nào trong hệ thống.</text>
+                            }
+                        </p>
+                        <a href="@Url.Action("Index")" class="btn btn-primary mt-3">
+                            <i class="fas fa-arrow-left me-1"></i>Xem tất cả sản phẩm
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Pagination -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <nav aria-label="Products pagination">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">Trước</a>
+                        </li>
+                        <li class="page-item active">
+                            <a class="page-link" href="#">1</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">2</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">3</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">Sau</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Product Features -->
+<section class="product-features py-5 bg-gray-50">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon bg-primary text-white rounded-circle mx-auto mb-3">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h6 class="font-semibold mb-2">Giao hàng nhanh</h6>
+                    <p class="text-sm text-gray-600">Giao hàng trong 24h tại nội thành</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon bg-success text-white rounded-circle mx-auto mb-3">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <h6 class="font-semibold mb-2">Chất lượng đảm bảo</h6>
+                    <p class="text-sm text-gray-600">Sản phẩm chính hãng, có tem bảo hành</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon bg-warning text-white rounded-circle mx-auto mb-3">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h6 class="font-semibold mb-2">Hỗ trợ lắp đặt</h6>
+                    <p class="text-sm text-gray-600">Đội ngũ kỹ thuật chuyên nghiệp</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="feature-card">
+                    <div class="feature-icon bg-info text-white rounded-circle mx-auto mb-3">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h6 class="font-semibold mb-2">Hỗ trợ 24/7</h6>
+                    <p class="text-sm text-gray-600">Tư vấn và hỗ trợ mọi lúc</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<style>
+.product-card {
+    transition: all 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+</style>
+
+@section Scripts {
+<script>
+$(document).ready(function() {
+    // Đảm bảo jQuery đã được load
+    console.log('jQuery loaded:', typeof $ !== 'undefined');
+});
+
+function goToProductDetails(maSP) {
+    window.location.href = '@Url.Action("Details", "Products")' + '?maSP=' + maSP;
+}
+
+function addToCartFromGrid(maSP) {
+    // Kiểm tra jQuery có sẵn không
+    if (typeof $ === 'undefined') {
+        console.error('jQuery is not loaded');
+        alert('Có lỗi xảy ra. Vui lòng tải lại trang.');
+        return;
+    }
+    
+    // Gọi API thêm vào giỏ hàng
+    $.ajax({
+        url: '@Url.Action("AddToCart", "Cart")',
+        type: 'POST',
+        data: { maSP: maSP, soLuong: 1 },
+        success: function(response) {
+            if (response.success) {
+                // Thành công - hiển thị thông báo
+                showNotification(response.message, 'success');
+                // Cập nhật số lượng giỏ hàng trên header (nếu có)
+                updateCartCount(response.cartCount);
+            } else {
+                if (response.requireLogin) {
+                    // Yêu cầu đăng nhập
+                    showLoginRequiredModal();
+                } else {
+                    // Lỗi khác
+                    showNotification(response.message, 'error');
+                }
+            }
+        },
+        error: function() {
+            showNotification('Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng!', 'error');
+        }
+    });
+}
+
+// Hiển thị modal yêu cầu đăng nhập
+function showLoginRequiredModal() {
+    if (typeof $ === 'undefined') {
+        alert('Bạn cần đăng nhập để thêm sản phẩm vào giỏ hàng');
+        window.location.href = '@Url.Action("Login", "Auth")';
+        return;
+    }
+    
+    const modal = $(`
+        <div class="modal fade" id="loginRequiredModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-sign-in-alt me-2"></i>Yêu cầu đăng nhập
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <i class="fas fa-user-lock fa-3x text-warning mb-3"></i>
+                        <h6>Bạn cần đăng nhập để thêm sản phẩm vào giỏ hàng</h6>
+                        <p class="text-muted">Vui lòng đăng nhập hoặc tạo tài khoản mới để tiếp tục mua sắm.</p>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                        <a href="@Url.Action("Login", "Auth")" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập
+                        </a>
+                        <a href="@Url.Action("Register", "Auth")" class="btn btn-outline-secondary">
+                            <i class="fas fa-user-plus me-2"></i>Đăng ký
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `);
+    
+    $('body').append(modal);
+    $('#loginRequiredModal').modal('show');
+    
+    // Xóa modal khi đóng
+    $('#loginRequiredModal').on('hidden.bs.modal', function() {
+        $(this).remove();
+    });
+}
+
+// Hiển thị thông báo
+function showNotification(message, type = 'success') {
+    if (typeof $ === 'undefined') {
+        alert(message);
+        return;
+    }
+    
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    const notification = $(`
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+            <i class="fas ${icon} me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `);
+    
+    $('body').append(notification);
+    
+    // Tự động ẩn sau 3 giây
+    setTimeout(() => {
+        notification.alert('close');
+    }, 3000);
+}
+
+// Cập nhật số lượng giỏ hàng trên header
+function updateCartCount(count) {
+    if (typeof $ === 'undefined') return;
+    
+    $('.cart-count').text(count);
+    if (count > 0) {
+        $('.cart-count').show();
+    } else {
+        $('.cart-count').hide();
+    }
+}
+</script>
+}

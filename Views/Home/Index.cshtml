@@ -1,0 +1,288 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ - Vật liệu xây dựng chất lượng cao";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Hero Section -->
+<section class="hero-section position-relative overflow-hidden">
+    <div class="hero-background"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="hero-title display-3 font-bold text-white mb-4">
+                        Vật liệu xây dựng 
+                        <span class="text-warning">chất lượng cao</span>
+                    </h1>
+                    <p class="hero-subtitle text-lg text-white mb-5 opacity-90">
+                        Cung cấp đầy đủ vật liệu xây dựng cho mọi dự án từ nhỏ đến lớn. 
+                        Chất lượng đảm bảo, giá cả cạnh tranh, giao hàng nhanh chóng.
+                    </p>
+                    <div class="hero-actions d-flex flex-column flex-sm-row gap-3">
+                        <a href="#featured-categories" class="btn btn-warning btn-lg px-5 py-3 rounded-xl font-semibold">
+                            Khám phá sản phẩm
+                        </a>
+                        <a href="#" class="btn btn-outline-light btn-lg px-5 py-3 rounded-xl font-semibold">
+                            Liên hệ tư vấn
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image text-center">
+                    <div class="hero-stats-card bg-white rounded-2xl shadow-xl p-4 d-inline-block">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="stat-number text-2xl font-bold text-primary">500+</div>
+                                <div class="stat-label text-sm text-muted">Sản phẩm</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-number text-2xl font-bold text-primary">1000+</div>
+                                <div class="stat-label text-sm text-muted">Khách hàng</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-number text-2xl font-bold text-primary">5+</div>
+                                <div class="stat-label text-sm text-muted">Năm kinh nghiệm</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Categories Section -->
+<section id="featured-categories" class="py-20 bg-gray-50">
+    <div class="container">
+        <div class="text-center mb-16">
+            <h2 class="display-5 font-bold text-gray-800 mb-4">Danh mục sản phẩm</h2>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                Khám phá các danh mục vật liệu xây dựng đa dạng với chất lượng được kiểm định
+            </p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="category-card bg-white rounded-2xl shadow-md hover-lift transition p-0 overflow-hidden">
+                    <div class="category-image bg-primary" style="height: 200px; background: linear-gradient(135deg, #ff6f00 0%, #ff8f00 100%);"></div>
+                    <div class="category-content p-6">
+                        <h3 class="h4 font-semibold text-gray-800 mb-3">Gạch ốp lát</h3>
+                        <p class="text-gray-600 mb-4">Gạch ceramic, granite, marble cao cấp cho mọi không gian</p>
+                        <a href="@Url.Action("GachOpLat", "Products")" class="btn btn-primary btn-sm rounded-lg">Xem thêm</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="category-card bg-white rounded-2xl shadow-md hover-lift transition p-0 overflow-hidden">
+                    <div class="category-image bg-secondary" style="height: 200px; background: linear-gradient(135deg, #e65d00 0%, #ff6f00 100%);"></div>
+                    <div class="category-content p-6">
+                        <h3 class="h4 font-semibold text-gray-800 mb-3">Sàn vinyl</h3>
+                        <p class="text-gray-600 mb-4">Sàn vinyl chống thấm, chống trầy xước, dễ lắp đặt</p>
+                        <a href="@Url.Action("SanVinyl", "Products")" class="btn btn-primary btn-sm rounded-lg">Xem thêm</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="category-card bg-white rounded-2xl shadow-md hover-lift transition p-0 overflow-hidden">
+                    <div class="category-image bg-warning" style="height: 200px; background: linear-gradient(135deg, #ffc107 0%, #ff8f00 100%);"></div>
+                    <div class="category-content p-6">
+                        <h3 class="h4 font-semibold text-gray-800 mb-3">Vật liệu mặt dựng</h3>
+                        <p class="text-gray-600 mb-4">Tấm ốp, siding, panel cho mặt ngoài công trình</p>
+                        <a href="@Url.Action("VatLieuMatDung", "Products")" class="btn btn-primary btn-sm rounded-lg">Xem thêm</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="category-card bg-white rounded-2xl shadow-md hover-lift transition p-0 overflow-hidden">
+                    <div class="category-image bg-info" style="height: 200px; background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);"></div>
+                    <div class="category-content p-6">
+                        <h3 class="h4 font-semibold text-gray-800 mb-3">Vật liệu ốp trần</h3>
+                        <p class="text-gray-600 mb-4">Tấm thạch cao, tấm nhựa, tấm kim loại ốp trần</p>
+                        <a href="@Url.Action("VatLieuOpTran", "Products")" class="btn btn-primary btn-sm rounded-lg">Xem thêm</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="category-card bg-white rounded-2xl shadow-md hover-lift transition p-0 overflow-hidden">
+                    <div class="category-image bg-success" style="height: 200px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%);"></div>
+                    <div class="category-content p-6">
+                        <h3 class="h4 font-semibold text-gray-800 mb-3">Thiết bị vệ sinh</h3>
+                        <p class="text-gray-600 mb-4">Bồn cầu, lavabo, vòi sen cao cấp các thương hiệu</p>
+                        <a href="@Url.Action("ThietBiVeSinh", "Products")" class="btn btn-primary btn-sm rounded-lg">Xem thêm</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="category-card bg-white rounded-2xl shadow-md hover-lift transition p-0 overflow-hidden">
+                    <div class="category-image bg-dark" style="height: 200px; background: linear-gradient(135deg, #343a40 0%, #495057 100%);"></div>
+                    <div class="category-content p-6">
+                        <h3 class="h4 font-semibold text-gray-800 mb-3">Sắt thép xây dựng</h3>
+                        <p class="text-gray-600 mb-4">Thép hình, thép tấm, vật liệu kim loại xây dựng</p>
+                        <a href="@Url.Action("Sat", "Products")" class="btn btn-primary btn-sm rounded-lg">Xem thêm</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Trust Indicators Section -->
+<section class="py-20 bg-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="trust-content">
+                    <h2 class="display-5 font-bold text-gray-800 mb-6">Tại sao chọn VLXD Store?</h2>
+                    <div class="trust-features">
+                        <div class="feature-item d-flex align-items-start mb-4">
+                            <div class="feature-icon bg-primary text-white rounded-full p-3 me-4">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 class="h5 font-semibold text-gray-800 mb-2">Chất lượng đảm bảo</h4>
+                                <p class="text-gray-600">Tất cả sản phẩm đều có chứng nhận chất lượng và bảo hành chính hãng</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item d-flex align-items-start mb-4">
+                            <div class="feature-icon bg-success text-white rounded-full p-3 me-4">
+                                <i class="fas fa-shipping-fast"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 class="h5 font-semibold text-gray-800 mb-2">Giao hàng nhanh chóng</h4>
+                                <p class="text-gray-600">Giao hàng trong ngày tại TP.HCM, 1-2 ngày các tỉnh lân cận</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-item d-flex align-items-start mb-4">
+                            <div class="feature-icon bg-warning text-white rounded-full p-3 me-4">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 class="h5 font-semibold text-gray-800 mb-2">Hỗ trợ 24/7</h4>
+                                <p class="text-gray-600">Đội ngũ tư vấn chuyên nghiệp sẵn sàng hỗ trợ mọi lúc</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="trust-stats">
+                    <div class="row g-4">
+                        <div class="col-6">
+                            <div class="stat-card bg-primary text-white rounded-2xl p-6 text-center">
+                                <div class="stat-number display-4 font-bold mb-2">500+</div>
+                                <div class="stat-label">Sản phẩm chất lượng</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card bg-success text-white rounded-2xl p-6 text-center">
+                                <div class="stat-number display-4 font-bold mb-2">1000+</div>
+                                <div class="stat-label">Khách hàng tin tưởng</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card bg-warning text-white rounded-2xl p-6 text-center">
+                                <div class="stat-number display-4 font-bold mb-2">5+</div>
+                                <div class="stat-label">Năm kinh nghiệm</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card bg-info text-white rounded-2xl p-6 text-center">
+                                <div class="stat-number display-4 font-bold mb-2">24/7</div>
+                                <div class="stat-label">Hỗ trợ khách hàng</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="py-20 bg-gray-50">
+    <div class="container">
+        <div class="text-center mb-16">
+            <h2 class="display-5 font-bold text-gray-800 mb-4">Khách hàng nói gì về chúng tôi</h2>
+            <p class="text-lg text-gray-600">Những phản hồi tích cực từ khách hàng là động lực để chúng tôi phát triển</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="testimonial-card bg-white rounded-2xl shadow-md p-6">
+                    <div class="testimonial-rating mb-4">
+                        <span class="text-warning">★★★★★</span>
+                    </div>
+                    <blockquote class="testimonial-content text-gray-700 mb-4">
+                        "Chất lượng sản phẩm rất tốt, giao hàng nhanh chóng. Tôi đã sử dụng gạch ốp lát cho cả ngôi nhà và rất hài lòng."
+                    </blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-name font-semibold text-gray-800">Anh Minh</div>
+                        <div class="author-title text-sm text-gray-600">Khách hàng cá nhân</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="testimonial-card bg-white rounded-2xl shadow-md p-6">
+                    <div class="testimonial-rating mb-4">
+                        <span class="text-warning">★★★★★</span>
+                    </div>
+                    <blockquote class="testimonial-content text-gray-700 mb-4">
+                        "Đội ngũ tư vấn chuyên nghiệp, hỗ trợ tận tình. Giá cả cạnh tranh, chất lượng vượt mong đợi."
+                    </blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-name font-semibold text-gray-800">Chị Lan</div>
+                        <div class="author-title text-sm text-gray-600">Chủ thầu xây dựng</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="testimonial-card bg-white rounded-2xl shadow-md p-6">
+                    <div class="testimonial-rating mb-4">
+                        <span class="text-warning">★★★★★</span>
+                    </div>
+                    <blockquote class="testimonial-content text-gray-700 mb-4">
+                        "Sản phẩm đa dạng, phù hợp cho nhiều loại dự án. Giao hàng đúng hẹn, đóng gói cẩn thận."
+                    </blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-name font-semibold text-gray-800">Anh Tuấn</div>
+                        <div class="author-title text-sm text-gray-600">Kiến trúc sư</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-20 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="display-5 font-bold mb-4">Bắt đầu dự án của bạn ngay hôm nay</h2>
+        <p class="text-lg mb-6 opacity-90">Liên hệ với chúng tôi để được tư vấn miễn phí và báo giá tốt nhất</p>
+        <div class="cta-actions d-flex flex-column flex-sm-row gap-3 justify-content-center">
+            <a href="#" class="btn btn-warning btn-lg px-6 py-3 rounded-xl font-semibold">
+                Liên hệ ngay
+            </a>
+            <a href="@Url.Action("Index", "Products")" class="btn btn-outline-light btn-lg px-6 py-3 rounded-xl font-semibold">
+                Xem sản phẩm
+            </a>
+        </div>
+    </div>
+</section>

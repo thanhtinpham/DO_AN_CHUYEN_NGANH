@@ -1,0 +1,224 @@
+@model WEBSITE_QLVLXD.Models.Cart
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-shopping-cart me-2"></i>Giỏ hàng của bạn
+            </h2>
+
+            @if (Model.Items.Any())
+            {
+                <div class="row">
+                    <!-- Danh sách sản phẩm -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-body">
+                                @foreach (var item in Model.Items)
+                                {
+                                    <div class="cart-item border-bottom py-3" data-masp="@item.MaSP">
+                                        <div class="row align-items-center">
+                                            <!-- Ảnh sản phẩm -->
+                                            <div class="col-md-2">
+                                                @{
+                                                    var imagePath = WEBSITE_QLVLXD.Helpers.ImageHelper.GetWebImagePath(item.HinhAnh);
+                                                }
+                                                <img src="@imagePath" alt="@item.TenSP" class="img-fluid rounded" style="height: 80px; object-fit: cover;">
+                                            </div>
+
+                                            <!-- Thông tin sản phẩm -->
+                                            <div class="col-md-4">
+                                                <h6 class="mb-1">@item.TenSP</h6>
+                                                <small class="text-muted">Mã: @item.MaSP</small>
+                                            </div>
+
+                                            <!-- Giá -->
+                                            <div class="col-md-2">
+                                                <span class="fw-bold text-danger">@item.GiaXuat.ToString("N0") đ</span>
+                                                @if (!string.IsNullOrEmpty(item.DonViTinh))
+                                                {
+                                                    <br><small class="text-muted">/@item.DonViTinh</small>
+                                                }
+                                            </div>
+
+                                            <!-- Số lượng -->
+                                            <div class="col-md-2">
+                                                <div class="input-group input-group-sm">
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="updateQuantity('@item.MaSP', @(item.SoLuong - 1))">
+                                                        <i class="fas fa-minus"></i>
+                                                    </button>
+                                                    <input type="number" class="form-control text-center" value="@item.SoLuong" min="1" 
+                                                           onchange="updateQuantity('@item.MaSP', this.value)">
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="updateQuantity('@item.MaSP', @(item.SoLuong + 1))">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- Thành tiền & Xóa -->
+                                            <div class="col-md-2 text-end">
+                                                <div class="fw-bold text-primary mb-2">@item.ThanhTien.ToString("N0") đ</div>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart('@item.MaSP')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Nút xóa toàn bộ -->
+                        <div class="mt-3">
+                            <button class="btn btn-outline-danger" onclick="clearCart()">
+                                <i class="fas fa-trash me-2"></i>Xóa toàn bộ giỏ hàng
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tổng kết -->
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Tổng kết đơn hàng</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Số lượng sản phẩm:</span>
+                                    <span id="cart-total-items">@Model.TotalItems</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <span>Tạm tính:</span>
+                                    <span id="cart-subtotal">@Model.TotalAmount.ToString("N0") đ</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <strong>Tổng cộng:</strong>
+                                    <strong class="text-danger" id="cart-total">@Model.TotalAmount.ToString("N0") đ</strong>
+                                </div>
+                                
+                                <a href="@Url.Action("Checkout", "Order")" class="btn btn-primary w-100 mb-2">
+                                    <i class="fas fa-credit-card me-2"></i>Đặt hàng
+                                </a>
+                                <a href="@Url.Action("Index", "Products")" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-arrow-left me-2"></i>Tiếp tục mua hàng
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <!-- Giỏ hàng trống -->
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted mb-3">Giỏ hàng của bạn đang trống</h4>
+                    <p class="text-muted mb-4">Hãy thêm một số sản phẩm vào giỏ hàng để tiếp tục mua sắm.</p>
+                    <a href="@Url.Action("Index", "Products")" class="btn btn-primary">
+                        <i class="fas fa-shopping-bag me-2"></i>Bắt đầu mua sắm
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+// Cập nhật số lượng sản phẩm
+function updateQuantity(maSP, soLuong) {
+    if (soLuong < 1) {
+        if (confirm('Bạn có muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+            removeFromCart(maSP);
+        }
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("UpdateQuantity", "Cart")',
+        type: 'POST',
+        data: { maSP: maSP, soLuong: soLuong },
+        success: function(response) {
+            if (response.success) {
+                location.reload(); // Reload để cập nhật giao diện
+            } else {
+                showNotification(response.message, 'error');
+            }
+        },
+        error: function() {
+            showNotification('Có lỗi xảy ra khi cập nhật số lượng!', 'error');
+        }
+    });
+}
+
+// Xóa sản phẩm khỏi giỏ hàng
+function removeFromCart(maSP) {
+    if (!confirm('Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?')) {
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("RemoveFromCart", "Cart")',
+        type: 'POST',
+        data: { maSP: maSP },
+        success: function(response) {
+            if (response.success) {
+                location.reload(); // Reload để cập nhật giao diện
+                showNotification(response.message, 'success');
+            } else {
+                showNotification(response.message, 'error');
+            }
+        },
+        error: function() {
+            showNotification('Có lỗi xảy ra khi xóa sản phẩm!', 'error');
+        }
+    });
+}
+
+// Xóa toàn bộ giỏ hàng
+function clearCart() {
+    if (!confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?')) {
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("ClearCart", "Cart")',
+        type: 'POST',
+        success: function(response) {
+            if (response.success) {
+                location.reload(); // Reload để cập nhật giao diện
+                showNotification(response.message, 'success');
+            } else {
+                showNotification(response.message, 'error');
+            }
+        },
+        error: function() {
+            showNotification('Có lỗi xảy ra khi xóa giỏ hàng!', 'error');
+        }
+    });
+}
+
+// Hiển thị thông báo
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    const notification = $(`
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+            <i class="fas ${icon} me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `);
+    
+    $('body').append(notification);
+    
+    // Tự động ẩn sau 3 giây
+    setTimeout(() => {
+        notification.alert('close');
+    }, 3000);
+}
+</script>

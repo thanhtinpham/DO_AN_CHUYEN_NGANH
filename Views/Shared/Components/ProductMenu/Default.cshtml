@@ -1,0 +1,70 @@
+@model List<WEBSITE_QLVLXD.Models.DanhMucSanPham>
+
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle px-3 py-2 rounded-lg" href="#" id="dropdownProducts" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-th-large me-1"></i>
+        Sản phẩm
+    </a>
+    <ul class="dropdown-menu border-0 shadow-lg rounded-xl mt-2" aria-labelledby="dropdownProducts">
+        <li><h6 class="dropdown-header text-primary font-semibold">Danh mục sản phẩm</h6></li>
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var danhMuc in Model)
+            {
+                <li>
+                    <a class="dropdown-item py-2 px-4 rounded-lg" asp-controller="Products" asp-action="Index" asp-route-maDM="@danhMuc.MaDM">
+                        @{
+                            var iconClass = GetIconForCategory(danhMuc.MaDM);
+                            var colorClass = GetColorForCategory(danhMuc.MaDM);
+                        }
+                        <i class="@iconClass @colorClass me-2"></i>@danhMuc.TenDM
+                    </a>
+                </li>
+            }
+        }
+        else
+        {
+            <li>
+                <span class="dropdown-item py-2 px-4 text-muted">
+                    <i class="fas fa-info-circle me-2"></i>Chưa có danh mục sản phẩm
+                </span>
+            </li>
+        }
+    </ul>
+</li>
+
+@functions {
+    private string GetIconForCategory(string maDM)
+    {
+        return maDM switch
+        {
+            "DM1" => "fas fa-square", // Gạch ốp lát
+            "DM2" => "fas fa-layer-group", // Sàn vinyl
+            "DM3" => "fas fa-building", // Vật liệu mặt dựng
+            "DM4" => "fas fa-ceiling", // Vật liệu ốp trần
+            "DM5" => "fas fa-wall-brick", // Vật liệu ốp tường
+            "DM6" => "fas fa-window-maximize", // Rèm cửa
+            "DM7" => "fas fa-mirror", // Gương
+            "DM8" => "fas fa-tree", // Sàn gỗ
+            "DM9" => "fas fa-bath", // Thiết bị vệ sinh
+            _ => "fas fa-cube"
+        };
+    }
+
+    private string GetColorForCategory(string maDM)
+    {
+        return maDM switch
+        {
+            "DM1" => "text-warning", // Gạch ốp lát
+            "DM2" => "text-info", // Sàn vinyl
+            "DM3" => "text-success", // Vật liệu mặt dựng
+            "DM4" => "text-primary", // Vật liệu ốp trần
+            "DM5" => "text-secondary", // Vật liệu ốp tường
+            "DM6" => "text-purple", // Rèm cửa
+            "DM7" => "text-info", // Gương
+            "DM8" => "text-success", // Sàn gỗ
+            "DM9" => "text-info", // Thiết bị vệ sinh
+            _ => "text-primary"
+        };
+    }
+}

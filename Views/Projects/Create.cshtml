@@ -1,0 +1,227 @@
+@{
+    ViewData["Title"] = "Tạo dự án mới";
+    var categories = ViewBag.Categories as List<WEBSITE_QLVLXD.Models.DanhMucDuAn>;
+    var returnUrl = ViewBag.ReturnUrl as string;
+    
+    // Get query parameters
+    var tenDA = Context.Request.Query["TenDA"].ToString();
+    var maDMDA = Context.Request.Query["MaDMDA"].ToString();
+    var diaDiem = Context.Request.Query["DiaDiem"].ToString();
+    var thongTin = Context.Request.Query["ThongTin"].ToString();
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus me-2"></i>Tạo dự án mới
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form id="createProjectForm" method="post" enctype="multipart/form-data">
+                        @if (!string.IsNullOrEmpty(returnUrl))
+                        {
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        }
+                        <div class="row">
+                            <!-- Tên dự án -->
+                            <div class="col-md-6 mb-3">
+                                <label for="TenDA" class="form-label">Tên dự án <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="TenDA" name="TenDA" required maxlength="100" value="@tenDA">
+                            </div>
+
+                            <!-- Danh mục dự án -->
+                            <div class="col-md-6 mb-3">
+                                <label for="MaDMDA" class="form-label">Danh mục dự án <span class="text-danger">*</span></label>
+                                <select class="form-select" id="MaDMDA" name="MaDMDA" required>
+                                    <option value="">-- Chọn danh mục --</option>
+                                    @if (categories != null)
+                                    {
+                                        @foreach (var category in categories)
+                                        {
+                                            @if (maDMDA == category.MaDMDA)
+                                            {
+                                                <option value="@category.MaDMDA" selected>@category.TenDMDA</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@category.MaDMDA">@category.TenDMDA</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Địa điểm -->
+                            <div class="col-md-6 mb-3">
+                                <label for="DiaDiem" class="form-label">Địa điểm</label>
+                                <input type="text" class="form-control" id="DiaDiem" name="DiaDiem" maxlength="100" placeholder="Ví dụ: Hà Nội, TP.HCM..." value="@diaDiem">
+                            </div>
+
+                            <!-- Thông tin dự án -->
+                            <div class="col-12 mb-3">
+                                <label for="ThongTin" class="form-label">Thông tin dự án</label>
+                                <textarea class="form-control" id="ThongTin" name="ThongTin" rows="4" maxlength="200" placeholder="Mô tả chi tiết về dự án...">@thongTin</textarea>
+                                <div class="form-text">Tối đa 200 ký tự</div>
+                            </div>
+
+                            <!-- Hình ảnh -->
+                            <div class="col-12 mb-3">
+                                <label for="hinhAnhFile" class="form-label">Hình ảnh dự án</label>
+                                <input type="file" class="form-control" id="hinhAnhFile" name="hinhAnhFile" accept="image/*">
+                                <div class="form-text">Chọn hình ảnh đại diện cho dự án (JPG, PNG, GIF)</div>
+                                
+                                <!-- Preview image -->
+                                <div id="imagePreview" class="mt-3" style="display: none;">
+                                    <img id="previewImg" src="" alt="Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                                </div>
+                            </div>
+
+                            <!-- Ghi chú -->
+                            <div class="col-12 mb-4">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Lưu ý:</strong> Sau khi tạo dự án, bạn có thể thêm sản phẩm vào giỏ hàng và đặt hàng cho dự án này.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-end gap-2">
+                            @if (!string.IsNullOrEmpty(returnUrl))
+                            {
+                                <a href="@returnUrl" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i>Hủy
+                                </a>
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("Index", "Projects")" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i>Hủy
+                                </a>
+                            }
+                            <button type="submit" class="btn btn-primary" id="btnSubmit">
+                                <i class="fas fa-save me-2"></i>Tạo dự án
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Clear URL parameters after loading data to prevent duplicate submissions
+    if (window.location.search) {
+        const url = new URL(window.location);
+        const returnUrl = url.searchParams.get('returnUrl');
+        
+        // Keep only returnUrl parameter, remove form data
+        const newUrl = new URL(window.location.origin + window.location.pathname);
+        if (returnUrl) {
+            newUrl.searchParams.set('returnUrl', returnUrl);
+        }
+        
+        // Replace URL without reloading page
+        window.history.replaceState({}, document.title, newUrl.toString());
+    }
+
+    // Preview image when selected
+    $('#hinhAnhFile').change(function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                $('#previewImg').attr('src', e.target.result);
+                $('#imagePreview').show();
+            };
+            reader.readAsDataURL(file);
+        } else {
+            $('#imagePreview').hide();
+        }
+    });
+
+    // Character counter for ThongTin
+    $('#ThongTin').on('input', function() {
+        const maxLength = 200;
+        const currentLength = $(this).val().length;
+        const remaining = maxLength - currentLength;
+        
+        $(this).next('.form-text').text(`${remaining} ký tự còn lại`);
+        
+        if (remaining < 0) {
+            $(this).addClass('is-invalid');
+        } else {
+            $(this).removeClass('is-invalid');
+        }
+    });
+
+    // Form submission
+    $('#createProjectForm').submit(function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const btn = $('#btnSubmit');
+        const originalText = btn.html();
+        
+        // Disable button and show loading
+        btn.prop('disabled', true);
+        btn.html('<i class="fas fa-spinner fa-spin me-2"></i>Đang tạo...');
+        
+        $.ajax({
+            url: '@Url.Action("Create", "Projects")',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                console.log('Response:', response); // Debug log
+                if (response.success) {
+                    showNotification(response.message, 'success');
+                    
+                    // Immediate redirect without delay
+                    if (response.redirectUrl) {
+                        console.log('Redirecting to:', response.redirectUrl); // Debug log
+                        window.location.href = response.redirectUrl;
+                    } else {
+                        console.log('No redirectUrl, going to Projects Index'); // Debug log
+                        window.location.href = '@Url.Action("Index", "Projects")';
+                    }
+                } else {
+                    showNotification(response.message, 'error');
+                    btn.prop('disabled', false);
+                    btn.html(originalText);
+                }
+            },
+            error: function() {
+                showNotification('Có lỗi xảy ra khi tạo dự án!', 'error');
+                btn.prop('disabled', false);
+                btn.html(originalText);
+            }
+        });
+    });
+});
+
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    const notification = $(`
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+            <i class="fas ${icon} me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `);
+    
+    $('body').append(notification);
+    
+    setTimeout(() => {
+        notification.alert('close');
+    }, 3000);
+}
+</script>

@@ -1,0 +1,385 @@
+@{
+    ViewData["Title"] = "Đặt hàng";
+    var cart = ViewBag.Cart as WEBSITE_QLVLXD.Models.Cart;
+    var projects = ViewBag.Projects as List<WEBSITE_QLVLXD.Models.DuAn>;
+}
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-shopping-cart me-2"></i>Đặt hàng
+            </h2>
+
+            <div class="row">
+                <!-- Thông tin giỏ hàng -->
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-list me-2"></i>Sản phẩm đặt hàng
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            @if (cart != null && cart.Items.Any())
+                            {
+                                @foreach (var item in cart.Items)
+                                {
+                                    <div class="d-flex align-items-center border-bottom py-3">
+                                        <div class="me-3">
+                                            @{
+                                                var imagePath = WEBSITE_QLVLXD.Helpers.ImageHelper.GetWebImagePath(item.HinhAnh);
+                                            }
+                                            <img src="@imagePath" alt="@item.TenSP" class="rounded" style="width: 60px; height: 60px; object-fit: cover;">
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">@item.TenSP</h6>
+                                            <small class="text-muted">@item.MaSP</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="fw-bold">@item.GiaXuat.ToString("N0") đ</div>
+                                            <small class="text-muted">SL: @item.SoLuong @item.DonViTinh</small>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Chọn dự án -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-project-diagram me-2"></i>Chọn dự án
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            @if (projects != null && projects.Any())
+                            {
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0">Chọn dự án có sẵn:</h6>
+                                    <a href="@Url.Action("CreateProject", "Profile", new { returnUrl = Url.Action("Checkout", "Order") })" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-plus me-1"></i>Tạo dự án mới
+                                    </a>
+                                </div>
+                                
+                                <div class="row">
+                                    @foreach (var project in projects)
+                                    {
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card project-card" onclick="selectProject('@project.MaDA')" style="cursor: pointer;">
+                                                <div class="card-body">
+                                                    <div class="d-flex align-items-center">
+                                                        <input type="radio" name="selectedProject" value="@project.MaDA" class="form-check-input me-3">
+                                                        <div class="flex-grow-1">
+                                                            <h6 class="mb-1">@project.TenDA</h6>
+                                                            <small class="text-muted">
+                                                                <i class="fas fa-map-marker-alt me-1"></i>@project.DiaDiem
+                                                            </small>
+                                                        </div>
+                                                    </div>
+                                                    @if (!string.IsNullOrEmpty(project.ThongTin))
+                                    {
+                                        <p class="text-muted small mt-2 mb-0">@project.ThongTin</p>
+                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-4">
+                                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                                    <h6>Bạn chưa có dự án nào</h6>
+                                    <p class="text-muted">Vui lòng tạo dự án trước khi đặt hàng.</p>
+                                    <a href="@Url.Action("CreateProject", "Profile", new { returnUrl = Url.Action("Checkout", "Order") })" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Tạo dự án mới
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tổng kết đơn hàng -->
+                <div class="col-lg-4">
+                    <div class="card sticky-top" style="top: 20px;">
+                        <div class="card-header">
+                            <h5 class="mb-0">Tổng kết đơn hàng</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (cart != null)
+                            {
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Số lượng sản phẩm:</span>
+                                    <span>@cart.TotalItems</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <span>Tạm tính:</span>
+                                    <span>@cart.TotalAmount.ToString("N0") đ</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <strong>Tổng cộng:</strong>
+                                    <strong class="text-danger">@cart.TotalAmount.ToString("N0") đ</strong>
+                                </div>
+
+                                <!-- Thông báo về cọc -->
+                                @if (cart.TotalAmount > 3000000)
+                                {
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <strong>Yêu cầu đặt cọc 30%</strong>
+                                        <br>
+                                        Số tiền cọc: <strong>@((cart.TotalAmount * 0.3).ToString("N0")) đ</strong>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-success">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        <strong>Không yêu cầu đặt cọc</strong>
+                                        <br>
+                                        Đơn hàng sẽ được xử lý ngay
+                                    </div>
+                                }
+
+                                <button class="btn btn-primary w-100 mb-2" onclick="placeOrder()" id="btnPlaceOrder" disabled>
+                                    <i class="fas fa-credit-card me-2"></i>Đặt hàng
+                                </button>
+                            }
+
+                            <a href="@Url.Action("Index", "Cart")" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-arrow-left me-2"></i>Quay lại giỏ hàng
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.project-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.project-card:hover {
+    border-color: #007bff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,123,255,0.1);
+}
+
+.project-card.selected {
+    border-color: #007bff;
+    background-color: #f8f9ff;
+}
+</style>
+
+<script>
+let selectedProjectId = null;
+
+function selectProject(projectId) {
+    // Bỏ chọn tất cả
+    $('.project-card').removeClass('selected');
+    $('input[name="selectedProject"]').prop('checked', false);
+    
+    // Chọn project mới
+    $(`input[value="${projectId}"]`).prop('checked', true);
+    $(`input[value="${projectId}"]`).closest('.project-card').addClass('selected');
+    
+    selectedProjectId = projectId;
+    
+    // Enable nút đặt hàng
+    $('#btnPlaceOrder').prop('disabled', false);
+}
+
+function placeOrder() {
+    if (!selectedProjectId) {
+        showNotification('Vui lòng chọn dự án!', 'error');
+        return;
+    }
+
+    const btn = $('#btnPlaceOrder');
+    const originalText = btn.html();
+    
+    // Disable button và hiển thị loading
+    btn.prop('disabled', true);
+    btn.html('<i class="fas fa-spinner fa-spin me-2"></i>Đang xử lý...');
+
+    $.ajax({
+        url: '@Url.Action("PlaceOrder", "Order")',
+        type: 'POST',
+        data: { maDA: selectedProjectId },
+        success: function(response) {
+            if (response.success) {
+                if (response.requireDeposit) {
+                    // Đơn hàng cần cọc
+                    showDepositModal(response.orderId, response.depositAmount, response.totalAmount);
+                } else {
+                    // Đơn hàng không cần cọc
+                    showSuccessModal(response.orderId, response.totalAmount);
+                }
+            } else {
+                showNotification(response.message, 'error');
+                btn.prop('disabled', false);
+                btn.html(originalText);
+            }
+        },
+        error: function() {
+            showNotification('Có lỗi xảy ra khi đặt hàng!', 'error');
+            btn.prop('disabled', false);
+            btn.html(originalText);
+        }
+    });
+}
+
+function showDepositModal(orderId, depositAmount, totalAmount) {
+    const modal = $(`
+        <div class="modal fade" id="depositModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-credit-card me-2"></i>Yêu cầu đặt cọc 30%
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-money-bill-wave fa-3x text-warning mb-3"></i>
+                            <h6>Đặt hàng thành công!</h6>
+                            <p class="text-muted">Mã đơn hàng: <strong>${orderId}</strong></p>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <div class="d-flex justify-content-between">
+                                <span>Tổng tiền:</span>
+                                <strong>${totalAmount.toLocaleString()} đ</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Yêu cầu cọc 30%:</span>
+                                <strong class="text-danger">${depositAmount.toLocaleString()} đ</strong>
+                            </div>
+                        </div>
+                        
+                        <p class="text-muted small">
+                            Vui lòng chuyển khoản số tiền cọc theo thông tin bên dưới và xác nhận đã chuyển.
+                        </p>
+                        
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Thông tin chuyển khoản:</h6>
+                                <p class="mb-1"><strong>Ngân hàng:</strong> Vietcombank</p>
+                                <p class="mb-1"><strong>Số tài khoản:</strong> 1234567890</p>
+                                <p class="mb-1"><strong>Chủ tài khoản:</strong> VLXD Store</p>
+                                <p class="mb-0"><strong>Nội dung:</strong> Coc ${orderId}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-success" onclick="confirmDeposit('${orderId}')">
+                            <i class="fas fa-check me-2"></i>Xác nhận đã chuyển cọc
+                        </button>
+                        <a href="@Url.Action("MyOrders", "Order")" class="btn btn-outline-secondary">
+                            Xem đơn hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `);
+    
+    $('body').append(modal);
+    $('#depositModal').modal('show');
+    
+    $('#depositModal').on('hidden.bs.modal', function() {
+        $(this).remove();
+        window.location.href = '@Url.Action("MyOrders", "Order")';
+    });
+}
+
+function showSuccessModal(orderId, totalAmount) {
+    const modal = $(`
+        <div class="modal fade" id="successModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-check-circle me-2 text-success"></i>Đặt hàng thành công
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                        <h6>Đơn hàng đã được tạo thành công!</h6>
+                        <p class="text-muted">Mã đơn hàng: <strong>${orderId}</strong></p>
+                        <p class="text-muted">Tổng tiền: <strong>${totalAmount.toLocaleString()} đ</strong></p>
+                        <p class="text-success">Đơn hàng đang được xử lý</p>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                        <a href="@Url.Action("MyOrders", "Order")" class="btn btn-primary">
+                            Xem đơn hàng
+                        </a>
+                        <a href="@Url.Action("Index", "Products")" class="btn btn-outline-secondary">
+                            Tiếp tục mua sắm
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `);
+    
+    $('body').append(modal);
+    $('#successModal').modal('show');
+    
+    $('#successModal').on('hidden.bs.modal', function() {
+        $(this).remove();
+    });
+}
+
+function confirmDeposit(orderId) {
+    $.ajax({
+        url: '@Url.Action("ConfirmDeposit", "Order")',
+        type: 'POST',
+        data: { maDH: orderId },
+        success: function(response) {
+            if (response.success) {
+                $('#depositModal').modal('hide');
+                showNotification(response.message, 'success');
+                setTimeout(() => {
+                    window.location.href = '@Url.Action("MyOrders", "Order")';
+                }, 2000);
+            } else {
+                showNotification(response.message, 'error');
+            }
+        },
+        error: function() {
+            showNotification('Có lỗi xảy ra khi xác nhận cọc!', 'error');
+        }
+    });
+}
+
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    const notification = $(`
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+            <i class="fas ${icon} me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `);
+    
+    $('body').append(notification);
+    
+    setTimeout(() => {
+        notification.alert('close');
+    }, 3000);
+}
+</script>

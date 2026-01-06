@@ -1,0 +1,239 @@
+@model List<WEBSITE_QLVLXD.Models.DonHang>
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-list-alt me-2"></i>Đơn hàng của tôi
+            </h2>
+
+            @if (Model.Any())
+            {
+                <div class="row">
+                    @foreach (var order in Model)
+                    {
+                        <div class="col-12 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <h6 class="mb-0">
+                                                <i class="fas fa-receipt me-2"></i>
+                                                Đơn hàng: <strong>@order.MaDH</strong>
+                                            </h6>
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                @order.NgayDat?.ToString("dd/MM/yyyy HH:mm")
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6 text-md-end">
+                                            @{
+                                                string statusClass = order.TrangThaiDon switch
+                                                {
+                                                    "MoiTao" => "bg-secondary",
+                                                    "ChoCoc" => "bg-warning",
+                                                    "DangXuLy" => "bg-info",
+                                                    "DaDuyet" => "bg-primary",
+                                                    "DangGiao" => "bg-info",
+                                                    "DaGiao" => "bg-success",
+                                                    "HoanTat" => "bg-success",
+                                                    "BiTuChoi" => "bg-danger",
+                                                    "DaHuy" => "bg-danger",
+                                                    "Huy" => "bg-danger",
+                                                    _ => "bg-secondary"
+                                                };
+
+                                                string statusText = order.TrangThaiDon switch
+                                                {
+                                                    "MoiTao" => "Mới tạo",
+                                                    "ChoCoc" => "Chờ cọc",
+                                                    "DangXuLy" => "Đang xử lý",
+                                                    "DaDuyet" => "Đã duyệt",
+                                                    "DangGiao" => "Đang giao",
+                                                    "DaGiao" => "Đã giao",
+                                                    "HoanTat" => "Hoàn tất",
+                                                    "BiTuChoi" => "Bị từ chối",
+                                                    "DaHuy" => "Đã hủy",
+                                                    "Huy" => "Đã hủy",
+                                                    _ => order.TrangThaiDon ?? "Không xác định"
+                                                };
+                                            }
+                                            <span class="badge @statusClass">@statusText</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h6 class="text-primary">
+                                                <i class="fas fa-project-diagram me-2"></i>
+                                                @order.DuAn?.TenDA
+                                            </h6>
+                                            @if (!string.IsNullOrEmpty(order.DuAn?.DiaDiem))
+                                            {
+                                                <p class="text-muted mb-2">
+                                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                                    @order.DuAn.DiaDiem
+                                                </p>
+                                            }
+                                            <p class="text-muted mb-0">
+                                                <i class="fas fa-credit-card me-1"></i>
+                                                @order.HinhThucThanhToan
+                                            </p>
+                                        </div>
+                                        <div class="col-md-4 text-md-end">
+                                            <h5 class="text-danger mb-2">
+                                                @order.TongTien?.ToString("N0") đ
+                                            </h5>
+                                            
+                                            @if (order.TrangThaiDon == "ChoCoc" && order.TongTien > 3000000)
+                                            {
+                                                <div class="mb-2">
+                                                    <small class="text-warning">
+                                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                                        Cần cọc: @(((double)(order.TongTien ?? 0) * 0.3).ToString("N0")) đ
+                                                    </small>
+                                                </div>
+                                                <button class="btn btn-warning btn-sm me-1" onclick="confirmDeposit('@order.MaDH')">
+                                                    <i class="fas fa-credit-card me-1"></i>
+                                                    Xác nhận đã cọc
+                                                </button>
+                                            }
+                                            
+                                            @{
+                                                var cancelableStatuses = new[] { "ChoCoc", "DangXuLy", "DaDuyet" };
+                                                bool canCancel = cancelableStatuses.Contains(order.TrangThaiDon);
+                                            }
+                                            
+                                            @if (canCancel)
+                                            {
+                                                <button class="btn btn-danger btn-sm me-1" onclick="cancelOrder('@order.MaDH', '@order.TrangThaiThanhToan', @(((decimal)(order.TongTien ?? 0)) * 0.3m))">>
+                                                    <i class="fas fa-times me-1"></i>
+                                                    Hủy đơn
+                                                </button>
+                                            }
+                                            
+                                            <a href="@Url.Action("Details", "Order", new { id = order.MaDH })" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye me-1"></i>
+                                                Chi tiết
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted mb-3">Bạn chưa có đơn hàng nào</h4>
+                    <p class="text-muted mb-4">Hãy bắt đầu mua sắm để tạo đơn hàng đầu tiên.</p>
+                    <a href="@Url.Action("Index", "Products")" class="btn btn-primary">
+                        <i class="fas fa-shopping-cart me-2"></i>Bắt đầu mua sắm
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDeposit(orderId) {
+    if (!confirm('Bạn xác nhận đã chuyển khoản cọc cho đơn hàng này?')) {
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("ConfirmDeposit", "Order")',
+        type: 'POST',
+        data: { maDH: orderId },
+        success: function(response) {
+            if (response.success) {
+                showNotification(response.message, 'success');
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                showNotification(response.message, 'error');
+            }
+        },
+        error: function() {
+            showNotification('Có lỗi xảy ra khi xác nhận cọc!', 'error');
+        }
+    });
+}
+
+function cancelOrder(orderId, paymentStatus, depositAmount) {
+    const hasDeposit = paymentStatus === 'DaCoc' || paymentStatus === 'DaThanhToanDu';
+    let confirmMessage = 'Bạn có chắc chắn muốn hủy đơn hàng này?';
+    
+    if (hasDeposit) {
+        confirmMessage += `\n\nTiền cọc ${depositAmount.toLocaleString()} VNĐ sẽ được hoàn trả về tài khoản của bạn.`;
+    }
+    
+    if (!confirm(confirmMessage)) {
+        return;
+    }
+
+    // Hiển thị loading
+    const btn = $(`button[onclick*="${orderId}"]`);
+    const originalText = btn.html();
+    btn.prop('disabled', true);
+    btn.html('<i class="fas fa-spinner fa-spin me-1"></i>Đang hủy...');
+
+    $.ajax({
+        url: '@Url.Action("CancelOrder", "Order")',
+        type: 'POST',
+        data: { maDH: orderId },
+        success: function(response) {
+            if (response.success) {
+                let message = response.message;
+                
+                // Thêm thông tin chi tiết nếu có
+                if (response.restoredItems > 0) {
+                    message += `\n\n📦 Đã hoàn trả ${response.restoredItems} sản phẩm vào kho.`;
+                }
+                
+                showNotification(message, 'success');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            } else {
+                showNotification(response.message, 'error');
+                btn.prop('disabled', false);
+                btn.html(originalText);
+            }
+        },
+        error: function() {
+            showNotification('Có lỗi xảy ra khi hủy đơn hàng!', 'error');
+            btn.prop('disabled', false);
+            btn.html(originalText);
+        }
+    });
+}
+
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    const notification = $(`
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+            <i class="fas ${icon} me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `);
+    
+    $('body').append(notification);
+    
+    setTimeout(() => {
+        notification.alert('close');
+    }, 3000);
+}
+</script>

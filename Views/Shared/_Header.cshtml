@@ -1,0 +1,178 @@
+<header class="main-header">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container-fluid px-4">
+            <!-- Brand Logo -->
+            <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                <div class="brand-icon bg-primary text-white rounded-lg me-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="brand-text">
+                    <div class="brand-name font-bold text-primary">VLXD Store</div>
+                    <div class="brand-tagline text-xs text-muted d-none d-md-block">Vật liệu xây dựng chất lượng</div>
+                </div>
+            </a>
+
+            <!-- Mobile Menu Toggle -->
+            <button class="navbar-toggler border-0 p-2" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Main Navigation -->
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <!-- Left Navigation -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg" asp-area="" asp-controller="Home" asp-action="Index">
+                            <i class="fas fa-home me-1"></i>
+                            Trang chủ
+                        </a>
+                    </li>
+                    <!-- Dynamic Product Menu -->
+                    @await Component.InvokeAsync("ProductMenu")
+                    
+                    <!-- Dynamic Project Menu -->
+                    @await Component.InvokeAsync("ProjectMenu")
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg" href="#">
+                            <i class="fas fa-phone me-1"></i>
+                            Liên hệ
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Search Bar -->
+                <form class="d-flex me-3 search-form" action="#" method="get">
+                    <div class="input-group">
+                        <input class="form-control border-0 bg-light rounded-start-pill" type="search" name="q" placeholder="Tìm kiếm sản phẩm..." aria-label="Search">
+                        <button class="btn btn-primary rounded-end-pill px-4" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Right Navigation -->
+                <ul class="navbar-nav mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 rounded-lg position-relative" asp-controller="Cart" asp-action="Index">
+                            <i class="fas fa-shopping-cart me-1"></i>
+                            <span class="d-none d-lg-inline">Giỏ hàng</span>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count" style="font-size: 0.6rem; display: none;">
+                                0
+                            </span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        @if (Context.Session.GetString("UserId") != null)
+                        {
+                            <a class="nav-link dropdown-toggle px-3 py-2 rounded-lg" href="#" id="dropdownAuth" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user me-1"></i>
+                                <span class="d-none d-lg-inline">@Context.Session.GetString("UserName")</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-xl mt-2" aria-labelledby="dropdownAuth">
+                                <li><h6 class="dropdown-header text-primary font-semibold">@Context.Session.GetString("UserEmail")</h6></li>
+                                @if (Context.Session.GetString("UserId") != null)
+                                {
+                                    <li class="px-4 py-1">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            Phiên: <span id="sessionTimer" class="text-success">5p</span>
+                                        </small>
+                                    </li>
+                                }
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item py-2 px-4 rounded-lg" asp-controller="Profile" asp-action="Index">
+                                    <i class="fas fa-user-circle text-info me-2"></i>Hồ sơ cá nhân
+                                </a></li>
+                                <li><a class="dropdown-item py-2 px-4 rounded-lg" asp-controller="Order" asp-action="MyOrders">
+                                    <i class="fas fa-shopping-bag text-warning me-2"></i>Đơn hàng của tôi
+                                </a></li>
+                                <li><a class="dropdown-item py-2 px-4 rounded-lg" asp-controller="Projects" asp-action="Index">
+                                    <i class="fas fa-project-diagram text-success me-2"></i>Dự án của tôi
+                                </a></li>
+                                @if (Context.Session.GetString("UserRole") == "Admin")
+                                {
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item py-2 px-4 rounded-lg" asp-controller="Admin" asp-action="Index">
+                                        <i class="fas fa-cogs text-warning me-2"></i>Quản trị hệ thống
+                                    </a></li>
+                                }
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item py-2 px-4 rounded-lg text-danger">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        }
+                        else
+                        {
+                            <a class="nav-link dropdown-toggle px-3 py-2 rounded-lg" href="#" id="dropdownAuth" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user me-1"></i>
+                                <span class="d-none d-lg-inline">Tài khoản</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-xl mt-2" aria-labelledby="dropdownAuth">
+                                <li><a class="dropdown-item py-2 px-4 rounded-lg" asp-controller="Auth" asp-action="Login">
+                                    <i class="fas fa-sign-in-alt text-success me-2"></i>Đăng nhập
+                                </a></li>
+                                <li><a class="dropdown-item py-2 px-4 rounded-lg" asp-controller="Auth" asp-action="Register">
+                                    <i class="fas fa-user-plus text-primary me-2"></i>Đăng ký
+                                </a></li>
+                            </ul>
+                        }
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+<script>
+// Đảm bảo jQuery đã được load trước khi chạy
+function initCartCount() {
+    if (typeof $ === 'undefined') {
+        // jQuery chưa load, thử lại sau 100ms
+        setTimeout(initCartCount, 100);
+        return;
+    }
+    
+    // Load số lượng giỏ hàng khi tải trang
+    loadCartCount();
+}
+
+function loadCartCount() {
+    $.ajax({
+        url: '@Url.Action("GetCartCount", "Cart")',
+        type: 'GET',
+        success: function(response) {
+            updateCartCount(response.cartCount);
+        },
+        error: function() {
+            // Không hiển thị lỗi, chỉ ẩn badge
+            $('.cart-count').hide();
+        }
+    });
+}
+
+function updateCartCount(count) {
+    $('.cart-count').text(count);
+    if (count > 0) {
+        $('.cart-count').show();
+    } else {
+        $('.cart-count').hide();
+    }
+}
+
+// Khởi tạo khi DOM ready hoặc jQuery available
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCartCount);
+} else {
+    initCartCount();
+}
+
+// Thêm data attribute để JavaScript biết user đã đăng nhập
+@if (Context.Session.GetString("UserId") != null)
+{
+    <text>document.body.setAttribute('data-user-logged-in', 'true');</text>
+}
+</script>

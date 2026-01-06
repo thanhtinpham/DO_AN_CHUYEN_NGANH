@@ -1,0 +1,318 @@
+@model List<WEBSITE_QLVLXD.Models.SanPham>
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Gạch ốp lát - Chất lượng cao, giá tốt";
+}
+
+<!-- Page Header -->
+<section class="product-header py-5 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Gạch ốp lát</li>
+                    </ol>
+                </nav>
+                <h1 class="display-5 font-bold text-gray-800 mb-3">Gạch ốp lát</h1>
+                <p class="text-lg text-gray-600 mb-0">
+                    Khám phá bộ sưu tập gạch ốp lát cao cấp với đa dạng mẫu mã, kích thước và chất liệu. 
+                    Phù hợp cho mọi không gian từ phòng khách, phòng ngủ đến nhà bếp và phòng tắm.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <div class="product-stats">
+                    <div class="stat-item d-inline-block me-4">
+                        <div class="stat-number h4 font-bold text-primary mb-0">50+</div>
+                        <div class="stat-label text-sm text-muted">Sản phẩm</div>
+                    </div>
+                    <div class="stat-item d-inline-block">
+                        <div class="stat-number h4 font-bold text-primary mb-0">10+</div>
+                        <div class="stat-label text-sm text-muted">Thương hiệu</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filter and Sort Section -->
+<section class="product-filters py-4 bg-white border-bottom">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="filter-buttons d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-primary active" data-filter="all">Tất cả</button>
+                    <button class="btn btn-outline-primary" data-filter="ceramic">Ceramic</button>
+                    <button class="btn btn-outline-primary" data-filter="granite">Granite</button>
+                    <button class="btn btn-outline-primary" data-filter="marble">Marble</button>
+                    <button class="btn btn-outline-primary" data-filter="porcelain">Porcelain</button>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="sort-controls d-flex align-items-center justify-content-lg-end">
+                    <label class="form-label me-2 mb-0">Sắp xếp:</label>
+                    <select class="form-select" style="width: auto;">
+                        <option value="newest">Mới nhất</option>
+                        <option value="price-low">Giá thấp đến cao</option>
+                        <option value="price-high">Giá cao đến thấp</option>
+                        <option value="popular">Phổ biến</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Products Grid -->
+<section class="products-grid py-5">
+    <div class="container">
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-4">
+                @foreach (var sanPham in Model)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="border bg-white h-100 product-card" onclick="goToProductDetails('@sanPham.MaSP')" style="cursor: pointer;">
+                            <!-- Ảnh sản phẩm -->
+                            <div style="height: 250px; overflow: hidden; position: relative;">
+                                @{
+                                    var imagePath = WEBSITE_QLVLXD.Helpers.ImageHelper.GetWebImagePath(sanPham.HinhAnh);
+                                }
+                                <img src="@imagePath" 
+                                     alt="@sanPham.TenSP" 
+                                     style="width: 100%; height: 100%; object-fit: cover;">
+                                
+                                <div class="position-absolute top-0 start-0 m-2">
+                                    <span class="badge bg-success">Gạch ốp lát</span>
+                                </div>
+                                
+                                <div class="position-absolute top-0 end-0 m-2">
+                                    <button class="btn btn-light btn-sm" title="Yêu thích" onclick="event.stopPropagation();">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Thông tin sản phẩm -->
+                            <div class="p-3">
+                                <div class="text-primary small mb-1">GẠCH ỐP LÁT</div>
+                                <h6 class="mb-2 fw-bold">@sanPham.TenSP</h6>
+                                <p class="text-muted small mb-3">
+                                    @if (!string.IsNullOrEmpty(sanPham.MoTaSP))
+                                    {
+                                        @(sanPham.MoTaSP.Length > 60 ? sanPham.MoTaSP.Substring(0, 60) + "..." : sanPham.MoTaSP)
+                                    }
+                                    else
+                                    {
+                                        <text>Sản phẩm gạch ốp lát chất lượng cao, đáp ứng mọi nhu cầu xây dựng.</text>
+                                    }
+                                </p>
+                                <div class="mb-2">
+                                    <span class="text-warning">★★★★★</span>
+                                    <span class="text-muted small">(5.0)</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    @if (sanPham.GiaXuat.HasValue && sanPham.GiaXuat > 0)
+                                    {
+                                        <span class="text-danger fw-bold">@sanPham.GiaXuat.Value.ToString("N0") đ</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fw-bold">Liên hệ</span>
+                                    }
+                                    <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); addToCartFromGrid('@sanPham.MaSP')">
+                                        <i class="fas fa-cart-plus"></i> Thêm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <!-- No Products Found -->
+            <div class="row">
+                <div class="col-12 text-center py-5">
+                    <div class="no-products">
+                        <i class="fas fa-box-open fa-4x text-gray-400 mb-3"></i>
+                        <h4 class="text-gray-600 mb-2">Chưa có sản phẩm gạch ốp lát</h4>
+                        <p class="text-gray-500">Hiện tại chưa có sản phẩm nào trong danh mục này.</p>
+                        <a href="@Url.Action("Index")" class="btn btn-primary mt-3">
+                            <i class="fas fa-arrow-left me-1"></i>Xem tất cả sản phẩm
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Load More Button -->
+        <div class="text-center mt-5">
+            <button class="btn btn-outline-primary btn-lg px-5">
+                <i class="fas fa-plus me-2"></i>
+                Xem thêm sản phẩm
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="product-features py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card text-center">
+                    <div class="feature-icon bg-primary text-white rounded-full mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h4 class="h6 font-semibold mb-2">Giao hàng miễn phí</h4>
+                    <p class="text-sm text-gray-600">Miễn phí giao hàng cho đơn hàng trên 5 triệu</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card text-center">
+                    <div class="feature-icon bg-success text-white rounded-full mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4 class="h6 font-semibold mb-2">Bảo hành chính hãng</h4>
+                    <p class="text-sm text-gray-600">Bảo hành 2-5 năm tùy theo sản phẩm</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card text-center">
+                    <div class="feature-icon bg-warning text-white rounded-full mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h4 class="h6 font-semibold mb-2">Hỗ trợ lắp đặt</h4>
+                    <p class="text-sm text-gray-600">Đội ngũ thợ lành nghề hỗ trợ lắp đặt</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card text-center">
+                    <div class="feature-icon bg-info text-white rounded-full mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h4 class="h6 font-semibold mb-2">Tư vấn 24/7</h4>
+                    <p class="text-sm text-gray-600">Hỗ trợ tư vấn chuyên nghiệp mọi lúc</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.product-card {
+    transition: all 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+</style>
+
+<script>
+function goToProductDetails(maSP) {
+    window.location.href = '@Url.Action("Details", "Products")' + '?maSP=' + maSP;
+}
+
+function addToCartFromGrid(maSP) {
+    // Gọi API thêm vào giỏ hàng
+    $.ajax({
+        url: '@Url.Action("AddToCart", "Cart")',
+        type: 'POST',
+        data: { maSP: maSP, soLuong: 1 },
+        success: function(response) {
+            if (response.success) {
+                // Thành công - hiển thị thông báo
+                showNotification(response.message, 'success');
+                // Cập nhật số lượng giỏ hàng trên header (nếu có)
+                updateCartCount(response.cartCount);
+            } else {
+                if (response.requireLogin) {
+                    // Yêu cầu đăng nhập
+                    showLoginRequiredModal();
+                } else {
+                    // Lỗi khác
+                    showNotification(response.message, 'error');
+                }
+            }
+        },
+        error: function() {
+            showNotification('Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng!', 'error');
+        }
+    });
+}
+
+// Hiển thị modal yêu cầu đăng nhập
+function showLoginRequiredModal() {
+    const modal = $(`
+        <div class="modal fade" id="loginRequiredModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-sign-in-alt me-2"></i>Yêu cầu đăng nhập
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <i class="fas fa-user-lock fa-3x text-warning mb-3"></i>
+                        <h6>Bạn cần đăng nhập để thêm sản phẩm vào giỏ hàng</h6>
+                        <p class="text-muted">Vui lòng đăng nhập hoặc tạo tài khoản mới để tiếp tục mua sắm.</p>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                        <a href="@Url.Action("Login", "Auth")" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập
+                        </a>
+                        <a href="@Url.Action("Register", "Auth")" class="btn btn-outline-secondary">
+                            <i class="fas fa-user-plus me-2"></i>Đăng ký
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `);
+    
+    $('body').append(modal);
+    $('#loginRequiredModal').modal('show');
+    
+    // Xóa modal khi đóng
+    $('#loginRequiredModal').on('hidden.bs.modal', function() {
+        $(this).remove();
+    });
+}
+
+// Hiển thị thông báo
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    const notification = $(`
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+            <i class="fas ${icon} me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `);
+    
+    $('body').append(notification);
+    
+    // Tự động ẩn sau 3 giây
+    setTimeout(() => {
+        notification.alert('close');
+    }, 3000);
+}
+
+// Cập nhật số lượng giỏ hàng trên header
+function updateCartCount(count) {
+    $('.cart-count').text(count);
+    if (count > 0) {
+        $('.cart-count').show();
+    } else {
+        $('.cart-count').hide();
+    }
+}
+</script>

@@ -1,0 +1,197 @@
+is_global = true
+build_property.TargetFramework = net8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = WEBSITE_QLVLXD
+build_property.RootNamespace = WEBSITE_QLVLXD
+build_property.ProjectDir = F:\Do_An_Chuyen_Nganh\VS\WEBSITE_QLVLXD\WEBSITE_QLVLXD\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = F:\Do_An_Chuyen_Nganh\VS\WEBSITE_QLVLXD\WEBSITE_QLVLXD
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Admin/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Admin/Revenue.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUmV2ZW51ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Auth/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Auth/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxSZWdpc3Rlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Cart/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FydFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Order/Checkout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JkZXJcQ2hlY2tvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Order/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JkZXJcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Order/MyOrders.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3JkZXJcTXlPcmRlcnMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Products/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdHNcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Products/GachOpLat.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdHNcR2FjaE9wTGF0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Products/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdHNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Products/SanVinyl.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdHNcU2FuVmlueWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Products/Sat.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdHNcU2F0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Products/ThietBiVeSinh.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdHNcVGhpZXRCaVZlU2luaC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Products/VatLieuMatDung.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdHNcVmF0TGlldU1hdER1bmcuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Products/VatLieuOpTran.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdHNcVmF0TGlldU9wVHJhbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Products/VatLieuOpTuong.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdHNcVmF0TGlldU9wVHVvbmcuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Profile/ChangePassword.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmlsZVxDaGFuZ2VQYXNzd29yZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Profile/CreateProject.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmlsZVxDcmVhdGVQcm9qZWN0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Profile/EditProject.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmlsZVxFZGl0UHJvamVjdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Profile/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmlsZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Profile/MyProjects.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZmlsZVxNeVByb2plY3RzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Projects/CongTy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvamVjdHNcQ29uZ1R5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Projects/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvamVjdHNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Projects/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvamVjdHNcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Projects/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvamVjdHNcRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Projects/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvamVjdHNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Projects/KhachSan.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvamVjdHNcS2hhY2hTYW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Projects/NhaO.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvamVjdHNcTmhhTy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Projects/SuaChuaNho.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvamVjdHNcU3VhQ2h1YU5oby5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Projects/TruongHoc.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvamVjdHNcVHJ1b25nSG9jLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Projects/VanPhong.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvamVjdHNcVmFuUGhvbmcuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Shared/Components/ProductMenu/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcUHJvZHVjdE1lbnVcRGVmYXVsdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Shared/Components/ProjectMenu/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcUHJvamVjdE1lbnVcRGVmYXVsdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Shared/_AuthLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BdXRoTGF5b3V0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Shared/_Footer.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Gb290ZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Shared/_Header.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9IZWFkZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[F:/Do_An_Chuyen_Nganh/VS/WEBSITE_QLVLXD/WEBSITE_QLVLXD/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-f9ry9md5ua

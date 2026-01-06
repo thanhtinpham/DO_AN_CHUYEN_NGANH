@@ -1,0 +1,223 @@
+@model List<WEBSITE_QLVLXD.Models.DuAn>
+@{
+    ViewData["Title"] = "Dự án của tôi";
+}
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-project-diagram me-2"></i>Dự án của tôi
+                </h2>
+                <div>
+                    <a href="@Url.Action("CreateProject", "Profile")" class="btn btn-primary me-2">
+                        <i class="fas fa-plus me-2"></i>Tạo dự án mới
+                    </a>
+                    <a href="@Url.Action("Index", "Profile")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Quay lại hồ sơ
+                    </a>
+                </div>
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="row">
+                    @foreach (var project in Model)
+                    {
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                <!-- Hình ảnh dự án -->
+                                <div style="height: 200px; overflow: hidden; position: relative;">
+                                    @if (!string.IsNullOrEmpty(project.HinhAnhDA))
+                                    {
+                                        var imagePath = WEBSITE_QLVLXD.Helpers.ImageHelper.GetWebImagePath(project.HinhAnhDA);
+                                        <img src="@imagePath" alt="@project.TenDA" class="card-img-top" style="height: 100%; object-fit: cover;">
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light d-flex align-items-center justify-content-center h-100">
+                                            <i class="fas fa-image fa-3x text-muted"></i>
+                                        </div>
+                                    }
+                                    
+                                    <!-- Status Badge -->
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        @switch (project.TrangThai)
+                                        {
+                                            case "DaDuyet":
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle me-1"></i>Đã duyệt
+                                                </span>
+                                                break;
+                                            case "TuChoi":
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times-circle me-1"></i>Từ chối
+                                                </span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-clock me-1"></i>Chờ duyệt
+                                                </span>
+                                                break;
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="card-body d-flex flex-column">
+                                    <!-- Danh mục dự án -->
+                                    @if (project.DanhMucDuAn != null)
+                                    {
+                                        <div class="badge bg-primary mb-2 align-self-start">
+                                            @project.DanhMucDuAn.TenDMDA
+                                        </div>
+                                    }
+
+                                    <!-- Tên dự án -->
+                                    <h5 class="card-title">@project.TenDA</h5>
+
+                                    <!-- Địa điểm -->
+                                    @if (!string.IsNullOrEmpty(project.DiaDiem))
+                                    {
+                                        <p class="text-muted mb-2">
+                                            <i class="fas fa-map-marker-alt me-1"></i>@project.DiaDiem
+                                        </p>
+                                    }
+
+                                    <!-- Thông tin -->
+                                    @if (!string.IsNullOrEmpty(project.ThongTin))
+                                    {
+                                        <p class="card-text flex-grow-1">
+                                            @(project.ThongTin.Length > 100 ? project.ThongTin.Substring(0, 100) + "..." : project.ThongTin)
+                                        </p>
+                                    }
+
+                                    <!-- Ngày tạo -->
+                                    <div class="mb-3">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            Tạo: @(project.NgayTao?.ToString("dd/MM/yyyy") ?? "N/A")
+                                        </small>
+                                        @if (project.NgayDuyet.HasValue)
+                                        {
+                                            <br>
+                                            <small class="text-muted">
+                                                <i class="fas fa-check me-1"></i>
+                                                Duyệt: @project.NgayDuyet.Value.ToString("dd/MM/yyyy")
+                                            </small>
+                                        }
+                                    </div>
+
+                                    <!-- Thao tác -->
+                                    <div class="mt-auto">
+                                        <div class="btn-group w-100" role="group">
+                                            <a href="@Url.Action("Details", "Projects", new { id = project.MaDA })" 
+                                               class="btn btn-outline-info btn-sm" title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="@Url.Action("EditProject", "Profile", new { id = project.MaDA })" 
+                                               class="btn btn-outline-primary btn-sm" title="Chỉnh sửa">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button class="btn btn-outline-danger btn-sm" 
+                                                    onclick="deleteProject('@project.MaDA', '@project.TenDA')" 
+                                                    title="Xóa">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-project-diagram fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted mb-3">Bạn chưa có dự án nào</h4>
+                    <p class="text-muted mb-4">Tạo dự án đầu tiên để bắt đầu quản lý công việc của bạn.</p>
+                    <a href="@Url.Action("CreateProject", "Profile")" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Tạo dự án mới
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+async function deleteProject(projectId, projectName) {
+    if (!confirm(`Bạn có chắc muốn xóa dự án "${projectName}"?`)) {
+        return;
+    }
+
+    try {
+        const response = await fetch('/Profile/DeleteProject', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `id=${encodeURIComponent(projectId)}`
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification(result.message, 'success');
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            showNotification(result.message, 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting project:', error);
+        showNotification('Có lỗi xảy ra khi xóa dự án!', 'error');
+    }
+}
+
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    // Remove existing notifications
+    document.querySelectorAll('.notification-alert').forEach(el => el.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed notification-alert`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        <i class="fas ${icon} me-2"></i>${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+</script>
+
+<style>
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+.btn-sm {
+    font-size: 0.875rem;
+}
+</style>

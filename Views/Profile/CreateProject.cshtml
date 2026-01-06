@@ -1,0 +1,136 @@
+@model WEBSITE_QLVLXD.Models.DuAn
+@{
+    ViewData["Title"] = "Tạo dự án mới";
+    var categories = ViewBag.Categories as List<WEBSITE_QLVLXD.Models.DanhMucDuAn>;
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>Tạo dự án mới
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form id="createProjectForm" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="TenDA" class="form-label">Tên dự án <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="TenDA" name="TenDA" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="MaDMDA" class="form-label">Danh mục <span class="text-danger">*</span></label>
+                                <select class="form-select" id="MaDMDA" name="MaDMDA" required>
+                                    <option value="">Chọn danh mục</option>
+                                    @if (categories != null)
+                                    {
+                                        @foreach (var category in categories)
+                                        {
+                                            <option value="@category.MaDMDA">@category.TenDMDA</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="DiaDiem" class="form-label">Địa điểm</label>
+                            <input type="text" class="form-control" id="DiaDiem" name="DiaDiem" placeholder="Nhập địa điểm thực hiện dự án">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ThongTin" class="form-label">Mô tả dự án</label>
+                            <textarea class="form-control" id="ThongTin" name="ThongTin" rows="4" placeholder="Mô tả chi tiết về dự án của bạn"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="hinhAnhFile" class="form-label">Hình ảnh dự án</label>
+                            <input type="file" class="form-control" id="hinhAnhFile" name="hinhAnhFile" accept="image/*">
+                            <div class="form-text">Chọn hình ảnh đại diện cho dự án (tùy chọn)</div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Lưu ý:</strong> Dự án sau khi tạo sẽ được gửi đến admin để duyệt trước khi hiển thị công khai.
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index", "Profile")" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-save me-2"></i>Tạo dự án
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('createProjectForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submitBtn');
+    const originalText = submitBtn.innerHTML;
+    
+    // Disable button and show loading
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang tạo...';
+    
+    try {
+        const formData = new FormData(this);
+        
+        const response = await fetch('/Profile/CreateProject', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification(result.message, 'success');
+            setTimeout(() => {
+                window.location.href = result.redirectUrl || '/Profile/Index';
+            }, 2000);
+        } else {
+            showNotification(result.message, 'error');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    } catch (error) {
+        console.error('Error creating project:', error);
+        showNotification('Có lỗi xảy ra khi tạo dự án!', 'error');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+});
+
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    // Remove existing notifications
+    document.querySelectorAll('.notification-alert').forEach(el => el.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed notification-alert`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        <i class="fas ${icon} me-2"></i>${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+</script>

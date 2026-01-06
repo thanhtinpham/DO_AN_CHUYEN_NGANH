@@ -1,0 +1,176 @@
+@model WEBSITE_QLVLXD.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký - VLXD Store";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-container d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+                <div class="auth-card bg-white rounded-2xl shadow-xl p-5">
+                    <!-- Header -->
+                    <div class="auth-header text-center mb-5">
+                        <div class="auth-logo bg-primary text-white rounded-full mx-auto mb-4 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="fas fa-user-plus fa-2x"></i>
+                        </div>
+                        <h1 class="h3 font-bold text-gray-800 mb-2">Tạo tài khoản mới</h1>
+                        <p class="text-gray-600">Đăng ký để trải nghiệm mua sắm tại VLXD Store</p>
+                    </div>
+
+                    <!-- Register Form -->
+                    <form asp-action="Register" method="post" asp-antiforgery="true" class="auth-form">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-lg" role="alert"></div>
+                        
+                        <!-- Full Name Field -->
+                        <div class="form-group mb-4">
+                            <label asp-for="FullName" class="form-label font-medium text-gray-700 mb-2">Họ và tên</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-user text-gray-400"></i>
+                                </span>
+                                <input asp-for="FullName" class="form-control border-start-0 ps-0" placeholder="Nhập họ và tên đầy đủ" />
+                            </div>
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Email Field -->
+                        <div class="form-group mb-4">
+                            <label asp-for="Email" class="form-label font-medium text-gray-700 mb-2">Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-envelope text-gray-400"></i>
+                                </span>
+                                <input asp-for="Email" class="form-control border-start-0 ps-0" placeholder="Nhập địa chỉ email" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="form-group mb-4">
+                            <label asp-for="Password" class="form-label font-medium text-gray-700 mb-2">Mật khẩu</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-lock text-gray-400"></i>
+                                </span>
+                                <input asp-for="Password" class="form-control border-start-0 border-end-0 ps-0" placeholder="Tạo mật khẩu mạnh" />
+                                <button class="btn btn-outline-secondary border-start-0" type="button" id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="password-strength mt-2">
+                                <div class="progress" style="height: 4px;">
+                                    <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <small class="text-muted">Mật khẩu nên có ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường và số</small>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Confirm Password Field -->
+                        <div class="form-group mb-4">
+                            <label asp-for="ConfirmPassword" class="form-label font-medium text-gray-700 mb-2">Xác nhận mật khẩu</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-lock text-gray-400"></i>
+                                </span>
+                                <input asp-for="ConfirmPassword" class="form-control border-start-0 border-end-0 ps-0" placeholder="Nhập lại mật khẩu" />
+                                <button class="btn btn-outline-secondary border-start-0" type="button" id="toggleConfirmPassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                            <label class="form-check-label text-gray-600" for="agreeTerms">
+                                Tôi đồng ý với 
+                                <a href="#" class="text-primary text-decoration-none">Điều khoản sử dụng</a> 
+                                và 
+                                <a href="#" class="text-primary text-decoration-none">Chính sách bảo mật</a>
+                            </label>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary w-100 py-3 font-semibold rounded-lg mb-4">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Tạo tài khoản
+                        </button>
+
+                        <!-- Login Link -->
+                        <div class="text-center">
+                            <p class="text-gray-600 mb-0">
+                                Đã có tài khoản? 
+                                <a asp-controller="Auth" asp-action="Login" class="text-primary font-medium text-decoration-none">
+                                    Đăng nhập ngay
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.querySelector('input[name="Password"]');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+
+        document.getElementById('toggleConfirmPassword').addEventListener('click', function() {
+            const passwordInput = document.querySelector('input[name="ConfirmPassword"]');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+
+        // Password strength indicator
+        document.querySelector('input[name="Password"]').addEventListener('input', function() {
+            const password = this.value;
+            const progressBar = document.querySelector('.progress-bar');
+            let strength = 0;
+            
+            if (password.length >= 8) strength += 25;
+            if (/[a-z]/.test(password)) strength += 25;
+            if (/[A-Z]/.test(password)) strength += 25;
+            if (/[0-9]/.test(password)) strength += 25;
+            
+            progressBar.style.width = strength + '%';
+            
+            if (strength < 50) {
+                progressBar.className = 'progress-bar bg-danger';
+            } else if (strength < 75) {
+                progressBar.className = 'progress-bar bg-warning';
+            } else {
+                progressBar.className = 'progress-bar bg-success';
+            }
+        });
+    </script>
+}

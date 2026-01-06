@@ -1,0 +1,207 @@
+@model WEBSITE_QLVLXD.Models.DuAn
+@{
+    ViewData["Title"] = "Chỉnh sửa dự án";
+    var categories = ViewBag.Categories as List<WEBSITE_QLVLXD.Models.DanhMucDuAn>;
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>Chỉnh sửa dự án: @Model.TenDA
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Project Status Info -->
+                    <div class="alert @(Model.TrangThai == "DaDuyet" ? "alert-success" : Model.TrangThai == "TuChoi" ? "alert-danger" : "alert-warning") mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="fas @(Model.TrangThai == "DaDuyet" ? "fa-check-circle" : Model.TrangThai == "TuChoi" ? "fa-times-circle" : "fa-clock") me-2"></i>
+                            <div>
+                                <strong>Trạng thái:</strong> 
+                                @switch (Model.TrangThai)
+                                {
+                                    case "DaDuyet":
+                                        <span>Đã duyệt</span>
+                                        if (Model.NgayDuyet.HasValue)
+                                        {
+                                            <span class="text-muted"> - @Model.NgayDuyet.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                        }
+                                        break;
+                                    case "TuChoi":
+                                        <span>Đã từ chối</span>
+                                        if (Model.NgayDuyet.HasValue)
+                                        {
+                                            <span class="text-muted"> - @Model.NgayDuyet.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                        }
+                                        break;
+                                    default:
+                                        <span>Chờ duyệt</span>
+                                        break;
+                                }
+                            </div>
+                        </div>
+                        @if (Model.TrangThai == "TuChoi")
+                        {
+                            <div class="mt-2">
+                                <small>Sau khi chỉnh sửa, dự án sẽ được gửi lại để admin duyệt.</small>
+                            </div>
+                        }
+                    </div>
+
+                    <form id="editProjectForm" enctype="multipart/form-data">
+                        <input type="hidden" name="id" value="@Model.MaDA">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="TenDA" class="form-label">Tên dự án <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="TenDA" name="TenDA" value="@Model.TenDA" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="MaDMDA" class="form-label">Danh mục <span class="text-danger">*</span></label>
+                                <select class="form-select" id="MaDMDA" name="MaDMDA" required>
+                                    <option value="">Chọn danh mục</option>
+                                    @if (categories != null)
+                                    {
+                                        @foreach (var category in categories)
+                                        {
+                                            <option value="@category.MaDMDA" selected="@(Model.MaDMDA == category.MaDMDA)">
+                                                @category.TenDMDA
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="DiaDiem" class="form-label">Địa điểm</label>
+                            <input type="text" class="form-control" id="DiaDiem" name="DiaDiem" value="@Model.DiaDiem" placeholder="Nhập địa điểm thực hiện dự án">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ThongTin" class="form-label">Mô tả dự án</label>
+                            <textarea class="form-control" id="ThongTin" name="ThongTin" rows="4" placeholder="Mô tả chi tiết về dự án của bạn">@Model.ThongTin</textarea>
+                        </div>
+
+                        <!-- Current Image -->
+                        @if (!string.IsNullOrEmpty(Model.HinhAnhDA))
+                        {
+                            <div class="mb-3">
+                                <label class="form-label">Hình ảnh hiện tại</label>
+                                <div class="current-image mb-2">
+                                    <img src="@WEBSITE_QLVLXD.Helpers.ImageHelper.GetWebImagePath(Model.HinhAnhDA)" 
+                                         alt="@Model.TenDA" 
+                                         class="img-thumbnail" 
+                                         style="max-width: 200px; max-height: 150px;">
+                                </div>
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label for="hinhAnhFile" class="form-label">
+                                @(string.IsNullOrEmpty(Model.HinhAnhDA) ? "Hình ảnh dự án" : "Thay đổi hình ảnh")
+                            </label>
+                            <input type="file" class="form-control" id="hinhAnhFile" name="hinhAnhFile" accept="image/*">
+                            <div class="form-text">
+                                @(string.IsNullOrEmpty(Model.HinhAnhDA) ? "Chọn hình ảnh đại diện cho dự án (tùy chọn)" : "Chọn hình ảnh mới để thay thế (tùy chọn)")
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Lưu ý:</strong> 
+                            @if (Model.TrangThai == "TuChoi")
+                            {
+                                <span>Sau khi chỉnh sửa, dự án sẽ được gửi lại để admin duyệt.</span>
+                            }
+                            else if (Model.TrangThai == "DaDuyet")
+                            {
+                                <span>Dự án đã được duyệt. Việc chỉnh sửa có thể ảnh hưởng đến trạng thái duyệt.</span>
+                            }
+                            else
+                            {
+                                <span>Dự án đang chờ admin duyệt.</span>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index", "Profile")" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-save me-2"></i>Cập nhật dự án
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('editProjectForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submitBtn');
+    const originalText = submitBtn.innerHTML;
+    
+    // Disable button and show loading
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang cập nhật...';
+    
+    try {
+        const formData = new FormData(this);
+        const projectId = formData.get('id');
+        
+        const response = await fetch(`/Profile/EditProject/${projectId}`, {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showNotification(result.message, 'success');
+            setTimeout(() => {
+                window.location.href = '/Profile/Index';
+            }, 2000);
+        } else {
+            showNotification(result.message, 'error');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    } catch (error) {
+        console.error('Error updating project:', error);
+        showNotification('Có lỗi xảy ra khi cập nhật dự án!', 'error');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+});
+
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    // Remove existing notifications
+    document.querySelectorAll('.notification-alert').forEach(el => el.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed notification-alert`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        <i class="fas ${icon} me-2"></i>${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+</script>

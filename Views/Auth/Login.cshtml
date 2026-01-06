@@ -1,0 +1,104 @@
+@model WEBSITE_QLVLXD.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập - VLXD Store";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-container d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+                <div class="auth-card bg-white rounded-2xl shadow-xl p-5">
+                    <!-- Header -->
+                    <div class="auth-header text-center mb-5">
+                        <div class="auth-logo bg-primary text-white rounded-full mx-auto mb-4 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="fas fa-building fa-2x"></i>
+                        </div>
+                        <h1 class="h3 font-bold text-gray-800 mb-2">Chào mừng trở lại!</h1>
+                        <p class="text-gray-600">Đăng nhập để tiếp tục mua sắm tại VLXD Store</p>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form asp-action="Login" method="post" asp-antiforgery="true" class="auth-form">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-lg" role="alert"></div>
+                        
+                        <!-- Email Field -->
+                        <div class="form-group mb-4">
+                            <label asp-for="Email" class="form-label font-medium text-gray-700 mb-2">Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-envelope text-gray-400"></i>
+                                </span>
+                                <input asp-for="Email" class="form-control border-start-0 ps-0" placeholder="Nhập email của bạn" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="form-group mb-4">
+                            <label asp-for="Password" class="form-label font-medium text-gray-700 mb-2">Mật khẩu</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-lock text-gray-400"></i>
+                                </span>
+                                <input asp-for="Password" class="form-control border-start-0 border-end-0 ps-0" placeholder="Nhập mật khẩu" />
+                                <button class="btn btn-outline-secondary border-start-0" type="button" id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Remember Me & Forgot Password -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input asp-for="RememberMe" class="form-check-input" />
+                                <label asp-for="RememberMe" class="form-check-label text-gray-600">Ghi nhớ đăng nhập</label>
+                            </div>
+                            <a href="#" class="text-primary text-decoration-none small">Quên mật khẩu?</a>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary w-100 py-3 font-semibold rounded-lg mb-4">
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            Đăng nhập
+                        </button>
+
+                        <!-- Register Link -->
+                        <div class="text-center">
+                            <p class="text-gray-600 mb-0">
+                                Chưa có tài khoản? 
+                                <a asp-controller="Auth" asp-action="Register" class="text-primary font-medium text-decoration-none">
+                                    Đăng ký ngay
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.querySelector('input[name="Password"]');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    </script>
+}

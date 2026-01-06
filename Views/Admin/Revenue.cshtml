@@ -1,0 +1,603 @@
+@{
+    ViewData["Title"] = "Quản lý Doanh thu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="padding: 20px; background: #f8f9fa; min-height: 100vh;">
+    <!-- Test Header - Hiển thị ngay -->
+    <div style="background: linear-gradient(135deg, #007bff, #0056b3); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px;">
+        <h1 style="margin: 0; font-size: 2.5rem;">
+            <i class="fas fa-chart-line" style="margin-right: 15px;"></i>Quản lý Doanh thu
+        </h1>
+        <p style="margin: 10px 0 0 0; opacity: 0.9;">Theo dõi và phân tích doanh thu từ các đơn hàng và dự án</p>
+        <div style="margin-top: 15px; font-size: 1.1rem;">
+            <i class="fas fa-clock" style="margin-right: 8px;"></i>
+            <span id="currentDateTime">@DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")</span>
+        </div>
+    </div>
+
+    <!-- Test Cards - Hiển thị tĩnh trước -->
+    <div class="row" style="margin-bottom: 30px;">
+        <div class="col-md-3 mb-3">
+            <div style="background: linear-gradient(135deg, #007bff, #0056b3); color: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 style="margin: 0; opacity: 0.9;">Tổng doanh thu</h6>
+                        <h3 style="margin: 10px 0 0 0; font-weight: bold;" id="totalRevenue">0 ₫</h3>
+                    </div>
+                    <div>
+                        <i class="fas fa-money-bill-wave fa-2x" style="opacity: 0.7;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div style="background: linear-gradient(135deg, #28a745, #1e7e34); color: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 style="margin: 0; opacity: 0.9;">Tổng đơn hàng</h6>
+                        <h3 style="margin: 10px 0 0 0; font-weight: bold;" id="totalOrders">0</h3>
+                    </div>
+                    <div>
+                        <i class="fas fa-shopping-cart fa-2x" style="opacity: 0.7;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div style="background: linear-gradient(135deg, #17a2b8, #117a8b); color: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 style="margin: 0; opacity: 0.9;">Số dự án</h6>
+                        <h3 style="margin: 10px 0 0 0; font-weight: bold;" id="totalProjects">0</h3>
+                    </div>
+                    <div>
+                        <i class="fas fa-project-diagram fa-2x" style="opacity: 0.7;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div style="background: linear-gradient(135deg, #ffc107, #e0a800); color: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 style="margin: 0; opacity: 0.9;">Khách hàng</h6>
+                        <h3 style="margin: 10px 0 0 0; font-weight: bold;" id="totalCustomers">0</h3>
+                    </div>
+                    <div>
+                        <i class="fas fa-users fa-2x" style="opacity: 0.7;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Status -->
+    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
+        <h5>Trạng thái hệ thống:</h5>
+        <div id="systemStatus">
+            <p><i class="fas fa-spinner fa-spin"></i> Đang kiểm tra kết nối...</p>
+        </div>
+    </div>
+
+    <!-- Main Tabs -->
+    <div style="background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <!-- Tab Navigation -->
+        <ul class="nav nav-tabs" id="revenueTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">
+                    <i class="fas fa-shopping-cart me-2"></i>Theo Đơn hàng
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="projects-tab" data-bs-toggle="tab" data-bs-target="#projects" type="button" role="tab">
+                    <i class="fas fa-project-diagram me-2"></i>Theo Dự án
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="monthly-tab" data-bs-toggle="tab" data-bs-target="#monthly" type="button" role="tab">
+                    <i class="fas fa-calendar-alt me-2"></i>Theo Tháng
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="yearly-tab" data-bs-toggle="tab" data-bs-target="#yearly" type="button" role="tab">
+                    <i class="fas fa-calendar me-2"></i>Theo Năm
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" style="padding: 20px 0;">
+            <!-- Tab Đơn hàng -->
+            <div class="tab-pane fade show active" id="orders" role="tabpanel">
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Từ ngày:</label>
+                            <input type="date" class="form-control" id="ordersStartDate">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Đến ngày:</label>
+                            <input type="date" class="form-control" id="ordersEndDate">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Trạng thái:</label>
+                            <select class="form-select" id="ordersStatus">
+                                <option value="">Tất cả</option>
+                                <option value="DaGiao">Đã giao</option>
+                                <option value="DangGiao">Đang giao</option>
+                                <option value="DaDuyet">Đã duyệt</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="button" class="btn btn-primary me-2" onclick="loadRevenueByOrders()">
+                                <i class="fas fa-search me-1"></i>Lọc
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="clearOrdersFilter()">
+                                <i class="fas fa-times me-1"></i>Xóa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="ordersTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Mã ĐH</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thanh toán</th>
+                                    <th>Dự án</th>
+                                    <th>Người tạo</th>
+                                    <th>Loại dự án</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="8" class="text-center" style="padding: 40px;">
+                                        <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu đơn hàng...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Dự án -->
+            <div class="tab-pane fade" id="projects" role="tabpanel">
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Từ ngày:</label>
+                            <input type="date" class="form-control" id="projectsStartDate">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Đến ngày:</label>
+                            <input type="date" class="form-control" id="projectsEndDate">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="button" class="btn btn-primary me-2" onclick="loadRevenueByProjects()">
+                                <i class="fas fa-search me-1"></i>Lọc
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="projectsTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Mã DA</th>
+                                    <th>Tên dự án</th>
+                                    <th>Địa điểm</th>
+                                    <th>Người tạo</th>
+                                    <th>Loại dự án</th>
+                                    <th>Số ĐH</th>
+                                    <th>Tổng doanh thu</th>
+                                    <th>TB/ĐH</th>
+                                    <th>Thời gian</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="9" class="text-center" style="padding: 40px;">
+                                        <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu dự án...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Tháng -->
+            <div class="tab-pane fade" id="monthly" role="tabpanel">
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Năm:</label>
+                            <select class="form-select" id="monthlyYear">
+                                <option value="">Năm hiện tại</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="button" class="btn btn-primary" onclick="loadRevenueByMonth()">
+                                <i class="fas fa-search me-1"></i>Lọc
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="monthlyTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Tháng</th>
+                                    <th>Số đơn hàng</th>
+                                    <th>Doanh thu</th>
+                                    <th>Trung bình/ĐH</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="4" class="text-center" style="padding: 40px;">
+                                        <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu theo tháng...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Năm -->
+            <div class="tab-pane fade" id="yearly" role="tabpanel">
+                <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="yearlyTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Năm</th>
+                                    <th>Số đơn hàng</th>
+                                    <th>Doanh thu</th>
+                                    <th>Trung bình/ĐH</th>
+                                    <th>Đơn hàng đầu tiên</th>
+                                    <th>Đơn hàng cuối cùng</th>
+                                    <th>Số dự án</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7" class="text-center" style="padding: 40px;">
+                                        <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu theo năm...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        console.log('Revenue page script loaded');
+        
+        // Test basic functionality
+        $(document).ready(function() {
+            console.log('Document ready');
+            
+            // Update system status
+            $('#systemStatus').html('<p style="color: green;"><i class="fas fa-check-circle"></i> Trang đã tải thành công!</p>');
+            
+            // Update time every second
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            
+            // Test API connection
+            testConnection();
+            
+            // Load initial data
+            setTimeout(function() {
+                loadRevenueOverview();
+                loadRevenueByOrders();
+            }, 1000);
+            
+            // Tab events
+            $('#revenueTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+                const target = $(e.target).attr('data-bs-target');
+                console.log('Tab changed to:', target);
+                
+                switch(target) {
+                    case '#orders':
+                        loadRevenueByOrders();
+                        break;
+                    case '#projects':
+                        loadRevenueByProjects();
+                        break;
+                    case '#monthly':
+                        loadRevenueByMonth();
+                        break;
+                    case '#yearly':
+                        loadRevenueByYear();
+                        break;
+                }
+            });
+        });
+
+        function updateDateTime() {
+            try {
+                const now = new Date();
+                const dateTimeElement = document.getElementById('currentDateTime');
+                if (dateTimeElement) {
+                    dateTimeElement.textContent = now.toLocaleString('vi-VN');
+                }
+            } catch (error) {
+                console.error('Error updating date time:', error);
+            }
+        }
+
+        function testConnection() {
+            $('#systemStatus').html('<p><i class="fas fa-spinner fa-spin"></i> Đang kiểm tra kết nối API...</p>');
+            
+            $.get('/Admin/GetRevenueOverview')
+                .done(function(response) {
+                    console.log('API test successful:', response);
+                    $('#systemStatus').html('<p style="color: green;"><i class="fas fa-check-circle"></i> Kết nối API thành công!</p>');
+                })
+                .fail(function(xhr, status, error) {
+                    console.error('API test failed:', error);
+                    $('#systemStatus').html('<p style="color: red;"><i class="fas fa-exclamation-triangle"></i> Lỗi kết nối API: ' + error + '</p>');
+                });
+        }
+
+        function loadRevenueOverview() {
+            console.log('Loading revenue overview...');
+            
+            $.get('/Admin/GetRevenueOverview')
+                .done(function(response) {
+                    console.log('Revenue overview response:', response);
+                    if (response.success && response.data && response.data.length > 0) {
+                        const overview = response.data.find(item => item.loaiBaoCao === 'TongQuan');
+                        if (overview) {
+                            $('#totalRevenue').text(formatCurrency(overview.tongDoanhThu || 0));
+                            $('#totalOrders').text(overview.tongSoDonHang || 0);
+                            $('#totalProjects').text(overview.soDuAnCoDoanhThu || 0);
+                            $('#totalCustomers').text(overview.soKhachHangCoDoanhThu || 0);
+                        }
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    console.error('Failed to load revenue overview:', error);
+                });
+        }
+
+        function loadRevenueByOrders() {
+            console.log('Loading revenue by orders...');
+            const startDate = $('#ordersStartDate').val();
+            const endDate = $('#ordersEndDate').val();
+            const status = $('#ordersStatus').val();
+            
+            const params = new URLSearchParams();
+            if (startDate) params.append('startDate', startDate);
+            if (endDate) params.append('endDate', endDate);
+            if (status) params.append('trangThai', status);
+            
+            $.get(`/Admin/GetRevenueByOrders?${params.toString()}`)
+                .done(function(response) {
+                    console.log('Revenue by orders response:', response);
+                    if (response.success) {
+                        displayOrdersTable(response.data);
+                    } else {
+                        $('#ordersTable tbody').html('<tr><td colspan="8" class="text-center" style="padding: 40px; color: red;">Lỗi: ' + response.message + '</td></tr>');
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    console.error('Failed to load revenue by orders:', error);
+                    $('#ordersTable tbody').html('<tr><td colspan="8" class="text-center" style="padding: 40px; color: red;">Lỗi kết nối: ' + error + '</td></tr>');
+                });
+        }
+
+        function displayOrdersTable(data) {
+            let html = '';
+            
+            if (!data || data.length === 0) {
+                html = '<tr><td colspan="8" class="text-center" style="padding: 40px; color: #666;">Không có dữ liệu đơn hàng</td></tr>';
+            } else {
+                data.forEach(function(item) {
+                    html += `
+                        <tr>
+                            <td><strong>${item.maDH || ''}</strong></td>
+                            <td>${formatDate(item.ngayDat)}</td>
+                            <td><strong style="color: #28a745;">${formatCurrency(item.tongTien || 0)}</strong></td>
+                            <td><span class="badge bg-success">${item.trangThaiDon || ''}</span></td>
+                            <td><span class="badge bg-info">${item.hinhThucThanhToan || ''}</span></td>
+                            <td>
+                                <div><strong>${item.tenDA || ''}</strong></div>
+                                <small style="color: #666;">${item.diaDiem || ''}</small>
+                            </td>
+                            <td>
+                                <div>${item.nguoiTao || ''}</div>
+                                <small style="color: #666;">${item.emailNguoiTao || ''}</small>
+                            </td>
+                            <td><span class="badge bg-secondary">${item.loaiDuAn || ''}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            $('#ordersTable tbody').html(html);
+        }
+
+        function loadRevenueByProjects() {
+            console.log('Loading revenue by projects...');
+            $('#projectsTable tbody').html('<tr><td colspan="9" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>');
+            
+            const startDate = $('#projectsStartDate').val();
+            const endDate = $('#projectsEndDate').val();
+            
+            const params = new URLSearchParams();
+            if (startDate) params.append('startDate', startDate);
+            if (endDate) params.append('endDate', endDate);
+            
+            $.get(`/Admin/GetRevenueByProjects?${params.toString()}`)
+                .done(function(response) {
+                    if (response.success) {
+                        displayProjectsTable(response.data);
+                    } else {
+                        $('#projectsTable tbody').html('<tr><td colspan="9" class="text-center" style="padding: 40px; color: red;">Lỗi: ' + response.message + '</td></tr>');
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    $('#projectsTable tbody').html('<tr><td colspan="9" class="text-center" style="padding: 40px; color: red;">Lỗi kết nối: ' + error + '</td></tr>');
+                });
+        }
+
+        function displayProjectsTable(data) {
+            let html = '';
+            
+            if (!data || data.length === 0) {
+                html = '<tr><td colspan="9" class="text-center" style="padding: 40px; color: #666;">Không có dữ liệu dự án</td></tr>';
+            } else {
+                data.forEach(function(item) {
+                    html += `
+                        <tr>
+                            <td><strong>${item.maDA || ''}</strong></td>
+                            <td><strong>${item.tenDA || ''}</strong></td>
+                            <td>${item.diaDiem || ''}</td>
+                            <td>${item.nguoiTao || ''}</td>
+                            <td><span class="badge bg-secondary">${item.loaiDuAn || ''}</span></td>
+                            <td><span class="badge bg-primary">${item.soDonHang || 0}</span></td>
+                            <td><strong style="color: #28a745;">${formatCurrency(item.tongDoanhThu || 0)}</strong></td>
+                            <td>${formatCurrency(item.doanhThuTrungBinh || 0)}</td>
+                            <td><small>${formatDate(item.ngayTao)}</small></td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            $('#projectsTable tbody').html(html);
+        }
+
+        function loadRevenueByMonth() {
+            console.log('Loading revenue by month...');
+            $('#monthlyTable tbody').html('<tr><td colspan="4" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>');
+            
+            const year = $('#monthlyYear').val();
+            const params = new URLSearchParams();
+            if (year) params.append('year', year);
+            
+            $.get(`/Admin/GetRevenueByMonth?${params.toString()}`)
+                .done(function(response) {
+                    if (response.success) {
+                        displayMonthlyTable(response.data);
+                    } else {
+                        $('#monthlyTable tbody').html('<tr><td colspan="4" class="text-center" style="padding: 40px; color: red;">Lỗi: ' + response.message + '</td></tr>');
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    $('#monthlyTable tbody').html('<tr><td colspan="4" class="text-center" style="padding: 40px; color: red;">Lỗi kết nối: ' + error + '</td></tr>');
+                });
+        }
+
+        function displayMonthlyTable(data) {
+            let html = '';
+            
+            if (!data || data.length === 0) {
+                html = '<tr><td colspan="4" class="text-center" style="padding: 40px; color: #666;">Không có dữ liệu theo tháng</td></tr>';
+            } else {
+                data.forEach(function(item) {
+                    html += `
+                        <tr>
+                            <td><strong>${item.tenThang || ''}</strong></td>
+                            <td><span class="badge bg-primary">${item.soDonHang || 0}</span></td>
+                            <td><strong style="color: #28a745;">${formatCurrency(item.doanhThu || 0)}</strong></td>
+                            <td>${formatCurrency(item.doanhThuTrungBinh || 0)}</td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            $('#monthlyTable tbody').html(html);
+        }
+
+        function loadRevenueByYear() {
+            console.log('Loading revenue by year...');
+            $('#yearlyTable tbody').html('<tr><td colspan="7" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>');
+            
+            $.get('/Admin/GetRevenueByYear')
+                .done(function(response) {
+                    if (response.success) {
+                        displayYearlyTable(response.data);
+                    } else {
+                        $('#yearlyTable tbody').html('<tr><td colspan="7" class="text-center" style="padding: 40px; color: red;">Lỗi: ' + response.message + '</td></tr>');
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    $('#yearlyTable tbody').html('<tr><td colspan="7" class="text-center" style="padding: 40px; color: red;">Lỗi kết nối: ' + error + '</td></tr>');
+                });
+        }
+
+        function displayYearlyTable(data) {
+            let html = '';
+            
+            if (!data || data.length === 0) {
+                html = '<tr><td colspan="7" class="text-center" style="padding: 40px; color: #666;">Không có dữ liệu theo năm</td></tr>';
+            } else {
+                data.forEach(function(item) {
+                    html += `
+                        <tr>
+                            <td><strong>${item.nam || ''}</strong></td>
+                            <td><span class="badge bg-primary">${item.soDonHang || 0}</span></td>
+                            <td><strong style="color: #28a745;">${formatCurrency(item.doanhThu || 0)}</strong></td>
+                            <td>${formatCurrency(item.doanhThuTrungBinh || 0)}</td>
+                            <td>${formatDate(item.donHangDauTien)}</td>
+                            <td>${formatDate(item.donHangCuoiCung)}</td>
+                            <td><span class="badge bg-info">${item.soDuAnCoDoanhThu || 0}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            $('#yearlyTable tbody').html(html);
+        }
+
+        function clearOrdersFilter() {
+            $('#ordersStartDate').val('');
+            $('#ordersEndDate').val('');
+            $('#ordersStatus').val('');
+            loadRevenueByOrders();
+        }
+
+        function formatCurrency(amount) {
+            try {
+                return new Intl.NumberFormat('vi-VN', {
+                    style: 'currency',
+                    currency: 'VND'
+                }).format(amount || 0);
+            } catch (error) {
+                return (amount || 0).toLocaleString('vi-VN') + ' ₫';
+            }
+        }
+
+        function formatDate(dateString) {
+            try {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('vi-VN');
+            } catch (error) {
+                return dateString || '';
+            }
+        }
+    </script>
+}

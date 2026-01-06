@@ -1,0 +1,278 @@
+@model WEBSITE_QLVLXD.Models.DonHang
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-receipt me-2"></i>Chi tiết đơn hàng
+                </h2>
+                <a href="@Url.Action("MyOrders", "Order")" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Quay lại
+                </a>
+            </div>
+
+            <div class="row">
+                <!-- Thông tin đơn hàng -->
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>Thông tin đơn hàng
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td class="text-muted" style="width: 150px;">Mã đơn hàng:</td>
+                                            <td><strong>@Model.MaDH</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Ngày đặt:</td>
+                                            <td><strong>@Model.NgayDat?.ToString("dd/MM/yyyy HH:mm")</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Dự án:</td>
+                                            <td><strong>@Model.DuAn?.TenDA</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Địa điểm:</td>
+                                            <td>@Model.DuAn?.DiaDiem</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td class="text-muted" style="width: 150px;">Trạng thái:</td>
+                                            <td>
+                                                @{
+                                                    string statusClass = Model.TrangThaiDon switch
+                                                    {
+                                                        "MoiTao" => "bg-secondary",
+                                                        "ChoCoc" => "bg-warning",
+                                                        "DangXuLy" => "bg-info",
+                                                        "HoanTat" => "bg-success",
+                                                        "Huy" => "bg-danger",
+                                                        _ => "bg-secondary"
+                                                    };
+
+                                                    string statusText = Model.TrangThaiDon switch
+                                                    {
+                                                        "MoiTao" => "Mới tạo",
+                                                        "ChoCoc" => "Chờ cọc",
+                                                        "DangXuLy" => "Đang xử lý",
+                                                        "HoanTat" => "Hoàn tất",
+                                                        "Huy" => "Đã hủy",
+                                                        _ => Model.TrangThaiDon ?? "Không xác định"
+                                                    };
+                                                }
+                                                <span class="badge @statusClass">@statusText</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Thanh toán:</td>
+                                            <td>
+                                                @{
+                                                    string paymentClass = Model.TrangThaiThanhToan switch
+                                                    {
+                                                        "ChuaThanhToan" => "bg-danger",
+                                                        "DaCoc30" => "bg-warning",
+                                                        "DaThanhToanDu" => "bg-success",
+                                                        _ => "bg-secondary"
+                                                    };
+
+                                                    string paymentText = Model.TrangThaiThanhToan switch
+                                                    {
+                                                        "ChuaThanhToan" => "Chưa thanh toán",
+                                                        "DaCoc30" => "Đã cọc 30%",
+                                                        "DaThanhToanDu" => "Đã thanh toán đủ",
+                                                        _ => Model.TrangThaiThanhToan ?? "Không xác định"
+                                                    };
+                                                }
+                                                <span class="badge @paymentClass">@paymentText</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Hình thức:</td>
+                                            <td>@Model.HinhThucThanhToan</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">Tổng tiền:</td>
+                                            <td><strong class="text-danger">@Model.TongTien?.ToString("N0") đ</strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chi tiết sản phẩm -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-list me-2"></i>Sản phẩm đặt hàng
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            @if (Model.ChiTietDonHangs.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Sản phẩm</th>
+                                                <th class="text-center">Số lượng</th>
+                                                <th class="text-end">Đơn giá</th>
+                                                <th class="text-end">Thành tiền</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.ChiTietDonHangs)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <div class="me-3">
+                                                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                                    <i class="fas fa-cube text-muted"></i>
+                                                                </div>
+                                                            </div>
+                                                            <div>
+                                                                <h6 class="mb-0">Sản phẩm @item.MaSP</h6>
+                                                                <small class="text-muted">Mã: @item.MaSP</small>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center">@item.SoLuong</td>
+                                                    <td class="text-end">@item.DonGia?.ToString("N0") đ</td>
+                                                    <td class="text-end"><strong>@item.ThanhTien?.ToString("N0") đ</strong></td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="table-active">
+                                                <th colspan="3" class="text-end">Tổng cộng:</th>
+                                                <th class="text-end text-danger">@Model.TongTien?.ToString("N0") đ</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-4">
+                                    <i class="fas fa-box-open fa-2x text-muted mb-2"></i>
+                                    <p class="text-muted">Không có sản phẩm nào trong đơn hàng này.</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thao tác -->
+                <div class="col-lg-4">
+                    <div class="card sticky-top" style="top: 20px;">
+                        <div class="card-header">
+                            <h5 class="mb-0">Thao tác</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (Model.TrangThaiDon == "ChoCoc" && Model.TongTien > 3000000)
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>Yêu cầu đặt cọc 30%</strong>
+                                    <br>
+                                    Số tiền cọc: <strong>@(((double)(Model.TongTien ?? 0) * 0.3).ToString("N0")) đ</strong>
+                                </div>
+
+                                <div class="card bg-light mb-3">
+                                    <div class="card-body">
+                                        <h6>Thông tin chuyển khoản:</h6>
+                                        <p class="mb-1"><strong>Ngân hàng:</strong> Vietcombank</p>
+                                        <p class="mb-1"><strong>Số tài khoản:</strong> 1234567890</p>
+                                        <p class="mb-1"><strong>Chủ tài khoản:</strong> VLXD Store</p>
+                                        <p class="mb-0"><strong>Nội dung:</strong> Coc @Model.MaDH</p>
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-warning w-100 mb-2" onclick="confirmDeposit('@Model.MaDH')">
+                                    <i class="fas fa-credit-card me-2"></i>Xác nhận đã chuyển cọc
+                                </button>
+                            }
+                            else if (Model.TrangThaiDon == "DangXuLy")
+                            {
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Đơn hàng đang được xử lý
+                                </div>
+                            }
+                            else if (Model.TrangThaiDon == "HoanTat")
+                            {
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    Đơn hàng đã hoàn tất
+                                </div>
+                            }
+
+                            <a href="@Url.Action("MyOrders", "Order")" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-list me-2"></i>Tất cả đơn hàng
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDeposit(orderId) {
+    if (!confirm('Bạn xác nhận đã chuyển khoản cọc cho đơn hàng này?')) {
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("ConfirmDeposit", "Order")',
+        type: 'POST',
+        data: { maDH: orderId },
+        success: function(response) {
+            if (response.success) {
+                showNotification(response.message, 'success');
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                showNotification(response.message, 'error');
+            }
+        },
+        error: function() {
+            showNotification('Có lỗi xảy ra khi xác nhận cọc!', 'error');
+        }
+    });
+}
+
+function showNotification(message, type = 'success') {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    
+    const notification = $(`
+        <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+             style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+            <i class="fas ${icon} me-2"></i>${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `);
+    
+    $('body').append(notification);
+    
+    setTimeout(() => {
+        notification.alert('close');
+    }, 3000);
+}
+</script>
