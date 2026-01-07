@@ -215,7 +215,7 @@
 
 <script>
 function goToProductDetails(maSP) {
-    window.location.href = '@Url.Action("Details", "Products")' + '?maSP=' + maSP;
+    window.location.href = '@Url.Action("Details", "Products")' + '/' + maSP;
 }
 
 function addToCartFromGrid(maSP) {

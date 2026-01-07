@@ -10,10 +10,10 @@ builder.Services.AddDbContext<WEBSITE_QLVLXD.Models.AppDbContext>(options =>
 
 // Không cần đăng ký Services nữa - Controllers sẽ inject AppDbContext trực tiếp
 
-// Add Session support với thời gian hết hạn 5 phút
+// Add Session support với thời gian hết hạn 30 phút
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(5); // Hết hạn sau 5 phút không hoạt động
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Hết hạn sau 30 phút không hoạt động
     options.Cookie.HttpOnly = true; // Chỉ truy cập qua HTTP, không qua JavaScript
     options.Cookie.IsEssential = true; // Cookie cần thiết cho ứng dụng
     options.Cookie.Name = "VLXD.Session"; // Tên cookie session

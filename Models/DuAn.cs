@@ -42,4 +42,22 @@ namespace WEBSITE_QLVLXD.Models
         public virtual DanhMucDuAn? DanhMucDuAn { get; set; }
         public virtual ICollection<DonHang> DonHangs { get; set; } = new List<DonHang>();
     }
+
+    // Model cho sản phẩm liên quan từ dự án
+    public class RelatedProduct
+    {
+        public string MaSP { get; set; } = string.Empty;
+        public string TenSP { get; set; } = string.Empty;
+        public string? HinhAnh { get; set; }
+        public double? GiaXuat { get; set; }
+        public string? DonViTinh { get; set; }
+        public int? SoLuongTon { get; set; }
+        public string? MoTa { get; set; }
+        public string? TenDanhMuc { get; set; }
+        public string? TenNuocSanXuat { get; set; }
+        public int TongSoLuongDat { get; set; }
+        public double? TongGiaTriDat { get; set; }
+        public int SoLanDat { get; set; }
+        public DateTime? LanDatGanNhat { get; set; }
+    }
 }

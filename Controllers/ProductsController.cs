@@ -178,10 +178,10 @@ namespace WEBSITE_QLVLXD.Controllers
         /// <summary>
         /// Hiển thị chi tiết sản phẩm
         /// </summary>
-        /// <param name="maSP">Mã sản phẩm</param>
-        public async Task<IActionResult> Details(string maSP)
+        /// <param name="id">Mã sản phẩm</param>
+        public async Task<IActionResult> Details(string id)
         {
-            if (string.IsNullOrEmpty(maSP))
+            if (string.IsNullOrEmpty(id))
             {
                 return NotFound();
             }
@@ -208,7 +208,7 @@ namespace WEBSITE_QLVLXD.Controllers
 
                     using (var command = new SqlCommand(sql, connection))
                     {
-                        command.Parameters.AddWithValue("@maSP", maSP);
+                        command.Parameters.AddWithValue("@maSP", id);
 
                         using (var reader = await command.ExecuteReaderAsync())
                         {

@@ -30,6 +30,22 @@
                     <!-- Dynamic Product Menu -->
                     @await Component.InvokeAsync("ProductMenu")
                     
+                    <!-- Brand Menu -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle px-3 py-2 rounded-lg" href="#" id="dropdownBrands" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-award me-1"></i>
+                            Thương hiệu
+                        </a>
+                        <ul class="dropdown-menu border-0 shadow-lg rounded-xl mt-2" aria-labelledby="dropdownBrands" id="brandsDropdown">
+                            <li class="px-4 py-2">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                    <span class="visually-hidden">Đang tải...</span>
+                                </div>
+                                <span class="ms-2 text-muted">Đang tải thương hiệu...</span>
+                            </li>
+                        </ul>
+                    </li>
+                    
                     <!-- Dynamic Project Menu -->
                     @await Component.InvokeAsync("ProjectMenu")
                     <li class="nav-item">
@@ -141,6 +157,11 @@ function initCartCount() {
 }
 
 function loadCartCount() {
+    if (typeof $ === 'undefined') {
+        console.error('jQuery is not loaded yet for cart count');
+        return;
+    }
+    
     $.ajax({
         url: '@Url.Action("GetCartCount", "Cart")',
         type: 'GET',
@@ -149,12 +170,19 @@ function loadCartCount() {
         },
         error: function() {
             // Không hiển thị lỗi, chỉ ẩn badge
-            $('.cart-count').hide();
+            if (typeof $ !== 'undefined') {
+                $('.cart-count').hide();
+            }
         }
     });
 }
 
 function updateCartCount(count) {
+    if (typeof $ === 'undefined') {
+        console.error('jQuery is not loaded yet for cart update');
+        return;
+    }
+    
     $('.cart-count').text(count);
     if (count > 0) {
         $('.cart-count').show();
@@ -175,4 +203,112 @@ if (document.readyState === 'loading') {
 {
     <text>document.body.setAttribute('data-user-logged-in', 'true');</text>
 }
+
+// Load brands for menu
+function loadBrandsMenu() {
+    if (typeof $ === 'undefined') {
+        console.error('jQuery is not loaded yet');
+        return;
+    }
+    
+    $.ajax({
+        url: '@Url.Action("GetBrandsForMenu", "Brand")',
+        type: 'GET',
+        success: function(response) {
+            if (response.success && response.data) {
+                updateBrandsMenu(response.data);
+            } else {
+                showBrandsError();
+            }
+        },
+        error: function() {
+            showBrandsError();
+        }
+    });
+}
+
+function updateBrandsMenu(brands) {
+    if (typeof $ === 'undefined') {
+        console.error('jQuery is not loaded yet');
+        return;
+    }
+    
+    const dropdown = $('#brandsDropdown');
+    dropdown.empty();
+    
+    if (brands.length === 0) {
+        dropdown.append(`
+            <li class="px-4 py-2 text-muted">
+                <i class="fas fa-info-circle me-2"></i>Chưa có thương hiệu nào
+            </li>
+        `);
+        return;
+    }
+    
+    // Add header
+    dropdown.append(`
+        <li><h6 class="dropdown-header text-primary font-semibold">
+            <i class="fas fa-award me-2"></i>Chọn thương hiệu
+        </h6></li>
+        <li><hr class="dropdown-divider"></li>
+    `);
+    
+    // Add brand items
+    brands.forEach(function(brand) {
+        dropdown.append(`
+            <li>
+                <a class="dropdown-item py-2 px-4 rounded-lg d-flex justify-content-between align-items-center" 
+                   href="@Url.Action("Index", "Brand")?maTH=${brand.maTH}">
+                    <span>
+                        <i class="fas fa-tag text-primary me-2"></i>${brand.tenTH}
+                    </span>
+                    <small class="badge bg-light text-dark">${brand.soSanPham}</small>
+                </a>
+            </li>
+        `);
+    });
+    
+    // Add view all link
+    dropdown.append(`
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <a class="dropdown-item py-2 px-4 rounded-lg text-primary" href="@Url.Action("Index", "Products")">
+                <i class="fas fa-th-large me-2"></i>Xem tất cả sản phẩm
+            </a>
+        </li>
+    `);
+}
+
+function showBrandsError() {
+    if (typeof $ === 'undefined') {
+        console.error('jQuery is not loaded yet');
+        return;
+    }
+    
+    const dropdown = $('#brandsDropdown');
+    dropdown.empty();
+    dropdown.append(`
+        <li class="px-4 py-2 text-muted">
+            <i class="fas fa-exclamation-triangle me-2"></i>Không thể tải thương hiệu
+        </li>
+    `);
+}
+
+// Initialize when document is ready and jQuery is available
+document.addEventListener('DOMContentLoaded', function() {
+    // Wait for jQuery to be available
+    function waitForJQuery() {
+        if (typeof $ !== 'undefined') {
+            // jQuery is available, set up event handlers
+            $(document).on('show.bs.dropdown', '#dropdownBrands', function() {
+                loadBrandsMenu();
+            });
+        } else {
+            // jQuery not ready yet, wait a bit more
+            setTimeout(waitForJQuery, 100);
+        }
+    }
+    
+    waitForJQuery();
+});
 </script>

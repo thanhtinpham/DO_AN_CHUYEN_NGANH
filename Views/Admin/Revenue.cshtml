@@ -3,8 +3,37 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<style>
+    .chart-container {
+        position: relative;
+        height: 300px;
+        margin-bottom: 20px;
+    }
+    
+    .chart-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .chart-title {
+        margin-bottom: 20px;
+        color: #333;
+        font-weight: 600;
+    }
+    
+    .chart-controls {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+</style>
+
 <div style="padding: 20px; background: #f8f9fa; min-height: 100vh;">
-    <!-- Test Header - Hiển thị ngay -->
+    <!-- Header -->
     <div style="background: linear-gradient(135deg, #007bff, #0056b3); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px;">
         <h1 style="margin: 0; font-size: 2.5rem;">
             <i class="fas fa-chart-line" style="margin-right: 15px;"></i>Quản lý Doanh thu
@@ -16,7 +45,7 @@
         </div>
     </div>
 
-    <!-- Test Cards - Hiển thị tĩnh trước -->
+    <!-- Summary Cards -->
     <div class="row" style="margin-bottom: 30px;">
         <div class="col-md-3 mb-3">
             <div style="background: linear-gradient(135deg, #007bff, #0056b3); color: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
@@ -72,7 +101,7 @@
         </div>
     </div>
 
-    <!-- Test Status -->
+    <!-- Status -->
     <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
         <h5>Trạng thái hệ thống:</h5>
         <div id="systemStatus">
@@ -85,7 +114,12 @@
         <!-- Tab Navigation -->
         <ul class="nav nav-tabs" id="revenueTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">
+                <button class="nav-link active" id="charts-tab" data-bs-toggle="tab" data-bs-target="#charts" type="button" role="tab">
+                    <i class="fas fa-chart-bar me-2"></i>Biểu đồ
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">
                     <i class="fas fa-shopping-cart me-2"></i>Theo Đơn hàng
                 </button>
             </li>
@@ -108,8 +142,93 @@
 
         <!-- Tab Content -->
         <div class="tab-content" style="padding: 20px 0;">
+            <!-- Tab Biểu đồ -->
+            <div class="tab-pane fade show active" id="charts" role="tabpanel">
+                <!-- Charts Controls -->
+                <div class="chart-controls">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Năm:</label>
+                            <select class="form-select" id="chartYear">
+                                <option value="">Năm hiện tại</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2025">2025</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Loại biểu đồ:</label>
+                            <select class="form-select" id="chartType">
+                                <option value="monthly">Doanh thu theo tháng</option>
+                                <option value="yearly">Doanh thu theo năm</option>
+                                <option value="projects">Top dự án</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="button" class="btn btn-primary me-2" onclick="updateCharts()">
+                                <i class="fas fa-chart-line me-1"></i>Cập nhật
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="resetCharts()">
+                                <i class="fas fa-refresh me-1"></i>Làm mới
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Container -->
+                <div class="row">
+                    <!-- Monthly Revenue Chart -->
+                    <div class="col-md-8 mb-4">
+                        <div class="chart-card">
+                            <h5 class="chart-title">
+                                <i class="fas fa-chart-line me-2"></i>Biểu đồ Doanh thu theo Tháng
+                            </h5>
+                            <div class="chart-container">
+                                <canvas id="monthlyRevenueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Distribution Chart -->
+                    <div class="col-md-4 mb-4">
+                        <div class="chart-card">
+                            <h5 class="chart-title">
+                                <i class="fas fa-chart-pie me-2"></i>Phân bố Doanh thu
+                            </h5>
+                            <div class="chart-container">
+                                <canvas id="revenueDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Yearly Comparison Chart -->
+                    <div class="col-md-6 mb-4">
+                        <div class="chart-card">
+                            <h5 class="chart-title">
+                                <i class="fas fa-chart-bar me-2"></i>So sánh theo Năm
+                            </h5>
+                            <div class="chart-container">
+                                <canvas id="yearlyComparisonChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Projects Chart -->
+                    <div class="col-md-6 mb-4">
+                        <div class="chart-card">
+                            <h5 class="chart-title">
+                                <i class="fas fa-chart-horizontal-bar me-2"></i>Top 5 Dự án
+                            </h5>
+                            <div class="chart-container">
+                                <canvas id="topProjectsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Tab Đơn hàng -->
-            <div class="tab-pane fade show active" id="orders" role="tabpanel">
+            <div class="tab-pane fade" id="orders" role="tabpanel">
                 <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
                     <div class="row g-3">
                         <div class="col-md-3">
@@ -167,133 +286,329 @@
                 </div>
             </div>
 
-            <!-- Tab Dự án -->
+            <!-- Other tabs content would go here... -->
             <div class="tab-pane fade" id="projects" role="tabpanel">
-                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label">Từ ngày:</label>
-                            <input type="date" class="form-control" id="projectsStartDate">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Đến ngày:</label>
-                            <input type="date" class="form-control" id="projectsEndDate">
-                        </div>
-                        <div class="col-md-4 d-flex align-items-end">
-                            <button type="button" class="btn btn-primary me-2" onclick="loadRevenueByProjects()">
-                                <i class="fas fa-search me-1"></i>Lọc
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0" id="projectsTable">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th>Mã DA</th>
-                                    <th>Tên dự án</th>
-                                    <th>Địa điểm</th>
-                                    <th>Người tạo</th>
-                                    <th>Loại dự án</th>
-                                    <th>Số ĐH</th>
-                                    <th>Tổng doanh thu</th>
-                                    <th>TB/ĐH</th>
-                                    <th>Thời gian</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td colspan="9" class="text-center" style="padding: 40px;">
-                                        <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu dự án...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <p>Tab dự án - Nội dung sẽ được thêm sau</p>
             </div>
-
-            <!-- Tab Tháng -->
             <div class="tab-pane fade" id="monthly" role="tabpanel">
-                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label">Năm:</label>
-                            <select class="form-select" id="monthlyYear">
-                                <option value="">Năm hiện tại</option>
-                                <option value="2024">2024</option>
-                                <option value="2023">2023</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4 d-flex align-items-end">
-                            <button type="button" class="btn btn-primary" onclick="loadRevenueByMonth()">
-                                <i class="fas fa-search me-1"></i>Lọc
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0" id="monthlyTable">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th>Tháng</th>
-                                    <th>Số đơn hàng</th>
-                                    <th>Doanh thu</th>
-                                    <th>Trung bình/ĐH</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td colspan="4" class="text-center" style="padding: 40px;">
-                                        <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu theo tháng...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <p>Tab tháng - Nội dung sẽ được thêm sau</p>
             </div>
-
-            <!-- Tab Năm -->
             <div class="tab-pane fade" id="yearly" role="tabpanel">
-                <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0" id="yearlyTable">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th>Năm</th>
-                                    <th>Số đơn hàng</th>
-                                    <th>Doanh thu</th>
-                                    <th>Trung bình/ĐH</th>
-                                    <th>Đơn hàng đầu tiên</th>
-                                    <th>Đơn hàng cuối cùng</th>
-                                    <th>Số dự án</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td colspan="7" class="text-center" style="padding: 40px;">
-                                        <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu theo năm...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <p>Tab năm - Nội dung sẽ được thêm sau</p>
             </div>
         </div>
     </div>
 </div>
 
 @section Scripts {
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
     <script>
         console.log('Revenue page script loaded');
         
-        // Test basic functionality
+        // Chart instances
+        let monthlyRevenueChart = null;
+        let revenueDistributionChart = null;
+        let yearlyComparisonChart = null;
+        let topProjectsChart = null;
+
+        // ===== CHART FUNCTIONS =====
+        
+        function initializeCharts() {
+            console.log('Initializing charts...');
+            
+            // Initialize charts on first load
+            setTimeout(function() {
+                createMonthlyRevenueChart();
+                createRevenueDistributionChart();
+                createYearlyComparisonChart();
+                createTopProjectsChart();
+                
+                // Load initial data
+                updateCharts();
+            }, 500);
+        }
+
+        function loadChartsData() {
+            console.log('Loading charts data...');
+            updateCharts();
+        }
+
+        function updateCharts() {
+            const year = $('#chartYear').val();
+            const chartType = $('#chartType').val();
+            
+            console.log('Updating charts for year:', year, 'type:', chartType);
+            
+            // Update all charts
+            updateMonthlyRevenueChart(year);
+            updateRevenueDistributionChart();
+            updateYearlyComparisonChart();
+            updateTopProjectsChart();
+        }
+
+        function resetCharts() {
+            $('#chartYear').val('');
+            $('#chartType').val('monthly');
+            updateCharts();
+        }
+
+        function createMonthlyRevenueChart() {
+            const ctx = document.getElementById('monthlyRevenueChart');
+            if (!ctx) return;
+            
+            if (monthlyRevenueChart) {
+                monthlyRevenueChart.destroy();
+            }
+            
+            monthlyRevenueChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'],
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: [1000000, 1500000, 1200000, 1800000, 2000000, 1700000, 2200000, 2500000, 2100000, 1900000, 2300000, 2600000],
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createRevenueDistributionChart() {
+            const ctx = document.getElementById('revenueDistributionChart');
+            if (!ctx) return;
+            
+            if (revenueDistributionChart) {
+                revenueDistributionChart.destroy();
+            }
+            
+            revenueDistributionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Đã thanh toán đủ', 'Đã cọc', 'Cọc 30%'],
+                    datasets: [{
+                        data: [60, 25, 15],
+                        backgroundColor: [
+                            '#28a745',
+                            '#ffc107', 
+                            '#17a2b8'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function createYearlyComparisonChart() {
+            const ctx = document.getElementById('yearlyComparisonChart');
+            if (!ctx) return;
+            
+            if (yearlyComparisonChart) {
+                yearlyComparisonChart.destroy();
+            }
+            
+            yearlyComparisonChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['2022', '2023', '2024', '2025'],
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: [50000000, 75000000, 90000000, 60000000],
+                        backgroundColor: '#007bff',
+                        borderColor: '#0056b3',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createTopProjectsChart() {
+            const ctx = document.getElementById('topProjectsChart');
+            if (!ctx) return;
+            
+            if (topProjectsChart) {
+                topProjectsChart.destroy();
+            }
+            
+            topProjectsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Dự án A', 'Dự án B', 'Dự án C', 'Dự án D', 'Dự án E'],
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: [15000000, 12000000, 10000000, 8000000, 6000000],
+                        backgroundColor: [
+                            '#007bff',
+                            '#28a745',
+                            '#ffc107',
+                            '#dc3545',
+                            '#17a2b8'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateMonthlyRevenueChart(year) {
+            const params = new URLSearchParams();
+            if (year) params.append('year', year);
+            
+            $.get(`/Admin/GetRevenueByMonth?${params.toString()}`)
+                .done(function(response) {
+                    if (response.success && monthlyRevenueChart) {
+                        const data = response.data || [];
+                        const revenues = new Array(12).fill(0);
+                        
+                        data.forEach(function(item) {
+                            if (item.thang >= 1 && item.thang <= 12) {
+                                revenues[item.thang - 1] = item.doanhThu || 0;
+                            }
+                        });
+                        
+                        monthlyRevenueChart.data.datasets[0].data = revenues;
+                        monthlyRevenueChart.update();
+                        
+                        console.log('Monthly chart updated with data:', revenues);
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    console.error('Failed to update monthly chart:', error);
+                });
+        }
+
+        function updateRevenueDistributionChart() {
+            // Using mock data for now
+            if (revenueDistributionChart) {
+                const mockData = [60, 25, 15];
+                revenueDistributionChart.data.datasets[0].data = mockData;
+                revenueDistributionChart.update();
+                console.log('Distribution chart updated');
+            }
+        }
+
+        function updateYearlyComparisonChart() {
+            $.get('/Admin/GetRevenueByYear')
+                .done(function(response) {
+                    if (response.success && yearlyComparisonChart) {
+                        const data = response.data || [];
+                        const years = data.map(item => item.nam);
+                        const revenues = data.map(item => item.doanhThu || 0);
+                        
+                        if (years.length > 0) {
+                            yearlyComparisonChart.data.labels = years;
+                            yearlyComparisonChart.data.datasets[0].data = revenues;
+                            yearlyComparisonChart.update();
+                        }
+                        
+                        console.log('Yearly chart updated with data:', years, revenues);
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    console.error('Failed to update yearly chart:', error);
+                });
+        }
+
+        function updateTopProjectsChart() {
+            $.get('/Admin/GetRevenueByProjects')
+                .done(function(response) {
+                    if (response.success && topProjectsChart) {
+                        const data = response.data || [];
+                        const top5 = data.slice(0, 5);
+                        
+                        if (top5.length > 0) {
+                            const projectNames = top5.map(item => item.tenDA || 'N/A');
+                            const revenues = top5.map(item => item.tongDoanhThu || 0);
+                            
+                            topProjectsChart.data.labels = projectNames;
+                            topProjectsChart.data.datasets[0].data = revenues;
+                            topProjectsChart.update();
+                        }
+                        
+                        console.log('Top projects chart updated');
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    console.error('Failed to update top projects chart:', error);
+                });
+        }
+
+        // ===== MAIN FUNCTIONS =====
+        
         $(document).ready(function() {
             console.log('Document ready');
             
@@ -311,6 +626,8 @@
             setTimeout(function() {
                 loadRevenueOverview();
                 loadRevenueByOrders();
+                // Initialize charts after a delay to ensure DOM is ready
+                setTimeout(initializeCharts, 1000);
             }, 1000);
             
             // Tab events
@@ -319,17 +636,24 @@
                 console.log('Tab changed to:', target);
                 
                 switch(target) {
+                    case '#charts':
+                        if (!monthlyRevenueChart) {
+                            initializeCharts();
+                        } else {
+                            loadChartsData();
+                        }
+                        break;
                     case '#orders':
                         loadRevenueByOrders();
                         break;
                     case '#projects':
-                        loadRevenueByProjects();
+                        // loadRevenueByProjects();
                         break;
                     case '#monthly':
-                        loadRevenueByMonth();
+                        // loadRevenueByMonth();
                         break;
                     case '#yearly':
-                        loadRevenueByYear();
+                        // loadRevenueByYear();
                         break;
                 }
             });
@@ -437,139 +761,6 @@
             }
             
             $('#ordersTable tbody').html(html);
-        }
-
-        function loadRevenueByProjects() {
-            console.log('Loading revenue by projects...');
-            $('#projectsTable tbody').html('<tr><td colspan="9" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>');
-            
-            const startDate = $('#projectsStartDate').val();
-            const endDate = $('#projectsEndDate').val();
-            
-            const params = new URLSearchParams();
-            if (startDate) params.append('startDate', startDate);
-            if (endDate) params.append('endDate', endDate);
-            
-            $.get(`/Admin/GetRevenueByProjects?${params.toString()}`)
-                .done(function(response) {
-                    if (response.success) {
-                        displayProjectsTable(response.data);
-                    } else {
-                        $('#projectsTable tbody').html('<tr><td colspan="9" class="text-center" style="padding: 40px; color: red;">Lỗi: ' + response.message + '</td></tr>');
-                    }
-                })
-                .fail(function(xhr, status, error) {
-                    $('#projectsTable tbody').html('<tr><td colspan="9" class="text-center" style="padding: 40px; color: red;">Lỗi kết nối: ' + error + '</td></tr>');
-                });
-        }
-
-        function displayProjectsTable(data) {
-            let html = '';
-            
-            if (!data || data.length === 0) {
-                html = '<tr><td colspan="9" class="text-center" style="padding: 40px; color: #666;">Không có dữ liệu dự án</td></tr>';
-            } else {
-                data.forEach(function(item) {
-                    html += `
-                        <tr>
-                            <td><strong>${item.maDA || ''}</strong></td>
-                            <td><strong>${item.tenDA || ''}</strong></td>
-                            <td>${item.diaDiem || ''}</td>
-                            <td>${item.nguoiTao || ''}</td>
-                            <td><span class="badge bg-secondary">${item.loaiDuAn || ''}</span></td>
-                            <td><span class="badge bg-primary">${item.soDonHang || 0}</span></td>
-                            <td><strong style="color: #28a745;">${formatCurrency(item.tongDoanhThu || 0)}</strong></td>
-                            <td>${formatCurrency(item.doanhThuTrungBinh || 0)}</td>
-                            <td><small>${formatDate(item.ngayTao)}</small></td>
-                        </tr>
-                    `;
-                });
-            }
-            
-            $('#projectsTable tbody').html(html);
-        }
-
-        function loadRevenueByMonth() {
-            console.log('Loading revenue by month...');
-            $('#monthlyTable tbody').html('<tr><td colspan="4" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>');
-            
-            const year = $('#monthlyYear').val();
-            const params = new URLSearchParams();
-            if (year) params.append('year', year);
-            
-            $.get(`/Admin/GetRevenueByMonth?${params.toString()}`)
-                .done(function(response) {
-                    if (response.success) {
-                        displayMonthlyTable(response.data);
-                    } else {
-                        $('#monthlyTable tbody').html('<tr><td colspan="4" class="text-center" style="padding: 40px; color: red;">Lỗi: ' + response.message + '</td></tr>');
-                    }
-                })
-                .fail(function(xhr, status, error) {
-                    $('#monthlyTable tbody').html('<tr><td colspan="4" class="text-center" style="padding: 40px; color: red;">Lỗi kết nối: ' + error + '</td></tr>');
-                });
-        }
-
-        function displayMonthlyTable(data) {
-            let html = '';
-            
-            if (!data || data.length === 0) {
-                html = '<tr><td colspan="4" class="text-center" style="padding: 40px; color: #666;">Không có dữ liệu theo tháng</td></tr>';
-            } else {
-                data.forEach(function(item) {
-                    html += `
-                        <tr>
-                            <td><strong>${item.tenThang || ''}</strong></td>
-                            <td><span class="badge bg-primary">${item.soDonHang || 0}</span></td>
-                            <td><strong style="color: #28a745;">${formatCurrency(item.doanhThu || 0)}</strong></td>
-                            <td>${formatCurrency(item.doanhThuTrungBinh || 0)}</td>
-                        </tr>
-                    `;
-                });
-            }
-            
-            $('#monthlyTable tbody').html(html);
-        }
-
-        function loadRevenueByYear() {
-            console.log('Loading revenue by year...');
-            $('#yearlyTable tbody').html('<tr><td colspan="7" class="text-center" style="padding: 40px;"><i class="fas fa-spinner fa-spin"></i> Đang tải...</td></tr>');
-            
-            $.get('/Admin/GetRevenueByYear')
-                .done(function(response) {
-                    if (response.success) {
-                        displayYearlyTable(response.data);
-                    } else {
-                        $('#yearlyTable tbody').html('<tr><td colspan="7" class="text-center" style="padding: 40px; color: red;">Lỗi: ' + response.message + '</td></tr>');
-                    }
-                })
-                .fail(function(xhr, status, error) {
-                    $('#yearlyTable tbody').html('<tr><td colspan="7" class="text-center" style="padding: 40px; color: red;">Lỗi kết nối: ' + error + '</td></tr>');
-                });
-        }
-
-        function displayYearlyTable(data) {
-            let html = '';
-            
-            if (!data || data.length === 0) {
-                html = '<tr><td colspan="7" class="text-center" style="padding: 40px; color: #666;">Không có dữ liệu theo năm</td></tr>';
-            } else {
-                data.forEach(function(item) {
-                    html += `
-                        <tr>
-                            <td><strong>${item.nam || ''}</strong></td>
-                            <td><span class="badge bg-primary">${item.soDonHang || 0}</span></td>
-                            <td><strong style="color: #28a745;">${formatCurrency(item.doanhThu || 0)}</strong></td>
-                            <td>${formatCurrency(item.doanhThuTrungBinh || 0)}</td>
-                            <td>${formatDate(item.donHangDauTien)}</td>
-                            <td>${formatDate(item.donHangCuoiCung)}</td>
-                            <td><span class="badge bg-info">${item.soDuAnCoDoanhThu || 0}</span></td>
-                        </tr>
-                    `;
-                });
-            }
-            
-            $('#yearlyTable tbody').html(html);
         }
 
         function clearOrdersFilter() {

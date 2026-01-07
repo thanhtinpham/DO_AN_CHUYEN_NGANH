@@ -67,22 +67,106 @@ namespace WEBSITE_QLVLXD.Controllers
         // API endpoints cho các grid views
         public async Task<IActionResult> GetUsers()
         {
-            if (!IsAdmin()) return Forbid();
+            if (!IsAdmin()) 
+            {
+                return Json(new { success = false, message = "Không có quyền truy cập!" });
+            }
 
-            var users = await _context.Users
-                .Select(u => new
+            try
+            {
+                var users = await _context.Users
+                    .Select(u => new
+                    {
+                        u.Ma,
+                        u.HoTen,
+                        u.Email,
+                        u.TenDangNhap,
+                        u.Quyen,
+                        u.DiaChi,
+                        u.SDT,
+                        u.TrangThai,
+                        TrangThaiHienThi = u.TrangThai == "HoatDong" ? "Hoạt động" : "Không hoạt động",
+                        TrangThaiClass = u.TrangThai == "HoatDong" ? "badge bg-success" : "badge bg-danger",
+                        IsActive = u.TrangThai == "HoatDong"
+                    })
+                    .OrderBy(u => u.Quyen)
+                    .ThenBy(u => u.HoTen)
+                    .ToListAsync();
+
+                return Json(new { success = true, data = users });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in GetUsers: {ex.Message}");
+                return Json(new { success = false, message = "Có lỗi xảy ra khi tải danh sách người dùng!" });
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật trạng thái người dùng (Hoạt động/Không hoạt động)
+        /// </summary>
+        [HttpPost]
+        public async Task<IActionResult> UpdateUserStatus(string maNguoiDung, string trangThai)
+        {
+            if (!IsAdmin())
+            {
+                return Json(new { success = false, message = "Không có quyền thực hiện!" });
+            }
+
+            try
+            {
+                // Validate input
+                if (string.IsNullOrEmpty(maNguoiDung) || string.IsNullOrEmpty(trangThai))
                 {
-                    u.Ma,
-                    u.HoTen,
-                    u.Email,
-                    u.TenDangNhap,
-                    u.Quyen,
-                    u.DiaChi,
-                    u.SDT
-                })
-                .ToListAsync();
+                    return Json(new { success = false, message = "Thông tin không hợp lệ!" });
+                }
 
-            return Json(users);
+                if (trangThai != "HoatDong" && trangThai != "KhongHoatDong")
+                {
+                    return Json(new { success = false, message = "Trạng thái không hợp lệ!" });
+                }
+
+                // Find user
+                var user = await _context.Users.FindAsync(maNguoiDung);
+                if (user == null)
+                {
+                    return Json(new { success = false, message = "Không tìm thấy người dùng!" });
+                }
+
+                // Prevent admin from deactivating themselves
+                var currentUserMa = HttpContext.Session.GetString("UserMa");
+                if (user.Ma == currentUserMa && trangThai == "KhongHoatDong")
+                {
+                    return Json(new { success = false, message = "Không thể vô hiệu hóa tài khoản của chính mình!" });
+                }
+
+                // Update status
+                var oldStatus = user.TrangThai ?? "HoatDong";
+                user.TrangThai = trangThai;
+                
+                await _context.SaveChangesAsync();
+
+                var statusText = trangThai == "HoatDong" ? "kích hoạt" : "vô hiệu hóa";
+                var message = $"Đã {statusText} tài khoản {user.HoTen ?? "N/A"} ({user.Email ?? "N/A"}) thành công!";
+
+                Console.WriteLine($"Admin updated user status: {user.Ma} from {oldStatus} to {trangThai}");
+
+                return Json(new { 
+                    success = true, 
+                    message = message,
+                    data = new {
+                        Ma = user.Ma,
+                        TrangThai = user.TrangThai,
+                        TrangThaiHienThi = trangThai == "HoatDong" ? "Hoạt động" : "Không hoạt động",
+                        TrangThaiClass = trangThai == "HoatDong" ? "badge bg-success" : "badge bg-danger"
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in UpdateUserStatus: {ex.Message}");
+                return Json(new { success = false, message = "Có lỗi xảy ra khi cập nhật trạng thái người dùng!" });
+            }
         }
 
         public async Task<IActionResult> GetProjects()
@@ -387,51 +471,7 @@ namespace WEBSITE_QLVLXD.Controllers
             }
         }
 
-        public async Task<IActionResult> GetBrands()
-        {
-            if (!IsAdmin()) return Forbid();
 
-            try
-            {
-                var brands = await _context.ThuongHieus
-                    .Select(th => new
-                    {
-                        th.MaTH,
-                        th.TenTH
-                    })
-                    .ToListAsync();
-
-                return Json(brands);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error in GetBrands: {ex.Message}");
-                return Json(new List<object>());
-            }
-        }
-
-        public async Task<IActionResult> GetCountries()
-        {
-            if (!IsAdmin()) return Forbid();
-
-            try
-            {
-                var countries = await _context.NuocSanXuats
-                    .Select(nsx => new
-                    {
-                        nsx.MaNuocSX,
-                        nsx.TenNuocSX
-                    })
-                    .ToListAsync();
-
-                return Json(countries);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error in GetCountries: {ex.Message}");
-                return Json(new List<object>());
-            }
-        }
 
         public async Task<IActionResult> GetStatistics()
         {
@@ -1134,7 +1174,10 @@ namespace WEBSITE_QLVLXD.Controllers
         [HttpGet]
         public async Task<IActionResult> GetRevenueByMonth(int? year)
         {
-            if (!IsAdmin()) return Forbid();
+            if (!IsAdmin()) 
+            {
+                return Json(new { success = false, message = "Không có quyền truy cập!" });
+            }
 
             try
             {
@@ -1177,7 +1220,8 @@ namespace WEBSITE_QLVLXD.Controllers
             catch (Exception ex)
             {
                 Console.WriteLine($"Error in GetRevenueByMonth: {ex.Message}");
-                return Json(new { success = false, message = "Có lỗi xảy ra khi tải dữ liệu doanh thu theo tháng!" });
+                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                return Json(new { success = false, message = "Có lỗi xảy ra khi tải dữ liệu doanh thu theo tháng!", error = ex.Message });
             }
         }
 
@@ -1187,7 +1231,10 @@ namespace WEBSITE_QLVLXD.Controllers
         [HttpGet]
         public async Task<IActionResult> GetRevenueByYear()
         {
-            if (!IsAdmin()) return Forbid();
+            if (!IsAdmin()) 
+            {
+                return Json(new { success = false, message = "Không có quyền truy cập!" });
+            }
 
             try
             {
@@ -1226,7 +1273,8 @@ namespace WEBSITE_QLVLXD.Controllers
             catch (Exception ex)
             {
                 Console.WriteLine($"Error in GetRevenueByYear: {ex.Message}");
-                return Json(new { success = false, message = "Có lỗi xảy ra khi tải dữ liệu doanh thu theo năm!" });
+                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                return Json(new { success = false, message = "Có lỗi xảy ra khi tải dữ liệu doanh thu theo năm!", error = ex.Message });
             }
         }
 
@@ -1236,7 +1284,10 @@ namespace WEBSITE_QLVLXD.Controllers
         [HttpGet]
         public async Task<IActionResult> GetRevenueOverview()
         {
-            if (!IsAdmin()) return Forbid();
+            if (!IsAdmin()) 
+            {
+                return Json(new { success = false, message = "Không có quyền truy cập!" });
+            }
 
             try
             {
@@ -1289,7 +1340,8 @@ namespace WEBSITE_QLVLXD.Controllers
             catch (Exception ex)
             {
                 Console.WriteLine($"Error in GetRevenueOverview: {ex.Message}");
-                return Json(new { success = false, message = "Có lỗi xảy ra khi tải tổng quan doanh thu!" });
+                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                return Json(new { success = false, message = "Có lỗi xảy ra khi tải tổng quan doanh thu!", error = ex.Message });
             }
         }
 
@@ -1414,5 +1466,268 @@ namespace WEBSITE_QLVLXD.Controllers
         }
 
         #endregion
+
+        #region Category Management Methods
+
+        /// <summary>
+        /// Lấy danh sách danh mục với stored procedure
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> GetCategoriesWithDetails()
+        {
+            if (!IsAdmin()) 
+            {
+                return Json(new { success = false, message = "Không có quyền truy cập!" });
+            }
+
+            try
+            {
+                var categories = new List<object>();
+                var connectionString = _context.Database.GetConnectionString();
+
+                using (var connection = new SqlConnection(connectionString))
+                {
+                    await connection.OpenAsync();
+                    
+                    using (var command = new SqlCommand("sp_GetCategories", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            while (await reader.ReadAsync())
+                            {
+                                categories.Add(new
+                                {
+                                    MaDM = reader.GetString("MaDM"),
+                                    TenDM = reader.GetString("TenDM"),
+                                    SoSanPham = reader.GetInt32("SoSanPham"),
+                                    GiaThapNhat = reader.IsDBNull("GiaThapNhat") ? 0.0 : reader.GetDouble("GiaThapNhat"),
+                                    GiaCaoNhat = reader.IsDBNull("GiaCaoNhat") ? 0.0 : reader.GetDouble("GiaCaoNhat"),
+                                    TongTonKho = reader.IsDBNull("TongTonKho") ? 0 : reader.GetInt32("TongTonKho")
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return Json(new { success = true, data = categories });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in GetCategoriesWithDetails: {ex.Message}");
+                return Json(new { success = false, message = "Có lỗi xảy ra khi tải danh sách danh mục!" });
+            }
+        }
+
+        /// <summary>
+        /// Lấy chi tiết danh mục theo ID
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> GetCategoryDetails(string maDM)
+        {
+            if (!IsAdmin()) 
+            {
+                return Json(new { success = false, message = "Không có quyền truy cập!" });
+            }
+
+            try
+            {
+                var connectionString = _context.Database.GetConnectionString();
+
+                using (var connection = new SqlConnection(connectionString))
+                {
+                    await connection.OpenAsync();
+                    
+                    using (var command = new SqlCommand("sp_GetCategoryById", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.Add(new SqlParameter("@MaDM", SqlDbType.NVarChar, 10) { Value = maDM });
+
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync())
+                            {
+                                var category = new
+                                {
+                                    MaDM = reader.GetString("MaDM"),
+                                    TenDM = reader.GetString("TenDM"),
+                                    SoSanPham = reader.GetInt32("SoSanPham"),
+                                    GiaThapNhat = reader.IsDBNull("GiaThapNhat") ? 0.0 : reader.GetDouble("GiaThapNhat"),
+                                    GiaCaoNhat = reader.IsDBNull("GiaCaoNhat") ? 0.0 : reader.GetDouble("GiaCaoNhat"),
+                                    TongTonKho = reader.IsDBNull("TongTonKho") ? 0 : reader.GetInt32("TongTonKho")
+                                };
+
+                                return Json(new { success = true, data = category });
+                            }
+                        }
+                    }
+                }
+
+                return Json(new { success = false, message = "Không tìm thấy danh mục!" });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in GetCategoryDetails: {ex.Message}");
+                return Json(new { success = false, message = "Có lỗi xảy ra!" });
+            }
+        }
+
+        /// <summary>
+        /// Thêm danh mục mới
+        /// </summary>
+        [HttpPost]
+        public async Task<IActionResult> CreateCategory(string maDM, string tenDM)
+        {
+            if (!IsAdmin()) 
+            {
+                return Json(new { success = false, message = "Không có quyền thực hiện!" });
+            }
+
+            try
+            {
+                if (string.IsNullOrEmpty(maDM) || string.IsNullOrEmpty(tenDM))
+                {
+                    return Json(new { success = false, message = "Vui lòng nhập đầy đủ thông tin!" });
+                }
+
+                var connectionString = _context.Database.GetConnectionString();
+
+                using (var connection = new SqlConnection(connectionString))
+                {
+                    await connection.OpenAsync();
+                    
+                    using (var command = new SqlCommand("sp_CreateCategory", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.Add(new SqlParameter("@MaDM", SqlDbType.NVarChar, 10) { Value = maDM });
+                        command.Parameters.Add(new SqlParameter("@TenDM", SqlDbType.NVarChar, 50) { Value = tenDM });
+
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync())
+                            {
+                                var status = reader.GetString("Status");
+                                var message = reader.GetString("Message");
+
+                                return Json(new { success = status == "SUCCESS", message = message });
+                            }
+                        }
+                    }
+                }
+
+                return Json(new { success = false, message = "Có lỗi xảy ra!" });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in CreateCategory: {ex.Message}");
+                return Json(new { success = false, message = "Có lỗi xảy ra khi thêm danh mục!" });
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật danh mục
+        /// </summary>
+        [HttpPost]
+        public async Task<IActionResult> UpdateCategory(string maDM, string tenDM)
+        {
+            if (!IsAdmin()) 
+            {
+                return Json(new { success = false, message = "Không có quyền thực hiện!" });
+            }
+
+            try
+            {
+                if (string.IsNullOrEmpty(maDM) || string.IsNullOrEmpty(tenDM))
+                {
+                    return Json(new { success = false, message = "Vui lòng nhập đầy đủ thông tin!" });
+                }
+
+                var connectionString = _context.Database.GetConnectionString();
+
+                using (var connection = new SqlConnection(connectionString))
+                {
+                    await connection.OpenAsync();
+                    
+                    using (var command = new SqlCommand("sp_UpdateCategory", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.Add(new SqlParameter("@MaDM", SqlDbType.NVarChar, 10) { Value = maDM });
+                        command.Parameters.Add(new SqlParameter("@TenDM", SqlDbType.NVarChar, 50) { Value = tenDM });
+
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync())
+                            {
+                                var status = reader.GetString("Status");
+                                var message = reader.GetString("Message");
+
+                                return Json(new { success = status == "SUCCESS", message = message });
+                            }
+                        }
+                    }
+                }
+
+                return Json(new { success = false, message = "Có lỗi xảy ra!" });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in UpdateCategory: {ex.Message}");
+                return Json(new { success = false, message = "Có lỗi xảy ra khi cập nhật danh mục!" });
+            }
+        }
+
+        /// <summary>
+        /// Xóa danh mục
+        /// </summary>
+        [HttpPost]
+        public async Task<IActionResult> DeleteCategory(string maDM)
+        {
+            if (!IsAdmin()) 
+            {
+                return Json(new { success = false, message = "Không có quyền thực hiện!" });
+            }
+
+            try
+            {
+                if (string.IsNullOrEmpty(maDM))
+                {
+                    return Json(new { success = false, message = "Mã danh mục không hợp lệ!" });
+                }
+
+                var connectionString = _context.Database.GetConnectionString();
+
+                using (var connection = new SqlConnection(connectionString))
+                {
+                    await connection.OpenAsync();
+                    
+                    using (var command = new SqlCommand("sp_DeleteCategory", connection))
+                    {
+                        command.CommandType = CommandType.StoredProcedure;
+                        command.Parameters.Add(new SqlParameter("@MaDM", SqlDbType.NVarChar, 10) { Value = maDM });
+
+                        using (var reader = await command.ExecuteReaderAsync())
+                        {
+                            if (await reader.ReadAsync())
+                            {
+                                var status = reader.GetString("Status");
+                                var message = reader.GetString("Message");
+
+                                return Json(new { success = status == "SUCCESS", message = message });
+                            }
+                        }
+                    }
+                }
+
+                return Json(new { success = false, message = "Có lỗi xảy ra!" });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in DeleteCategory: {ex.Message}");
+                return Json(new { success = false, message = "Có lỗi xảy ra khi xóa danh mục!" });
+            }
+        }
+
+        #endregion
     }
-}
+} 

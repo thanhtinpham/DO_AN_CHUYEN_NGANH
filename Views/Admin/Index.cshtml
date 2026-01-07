@@ -176,13 +176,15 @@
                                         <th>Email</th>
                                         <th>Tên đăng nhập</th>
                                         <th>Quyền</th>
+                                        <th>Trạng thái</th>
                                         <th>Địa chỉ</th>
                                         <th>SĐT</th>
+                                        <th>Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td colspan="7" class="text-center">
+                                        <td colspan="9" class="text-center">
                                             <div class="spinner-border text-primary" role="status">
                                                 <span class="visually-hidden">Đang tải...</span>
                                             </div>
@@ -244,9 +246,14 @@
             <div id="categories-section" class="content-section">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="mb-0">Quản lý danh mục</h5>
-                    <button class="btn btn-warning btn-sm" onclick="refreshCategories()">
-                        <i class="fas fa-sync-alt me-1"></i>Làm mới
-                    </button>
+                    <div>
+                        <button class="btn btn-primary btn-sm me-2" onclick="showAddCategoryModal()">
+                            <i class="fas fa-plus me-1"></i>Thêm danh mục
+                        </button>
+                        <button class="btn btn-warning btn-sm" onclick="refreshCategories()">
+                            <i class="fas fa-sync-alt me-1"></i>Làm mới
+                        </button>
+                    </div>
                 </div>
                 <div class="card">
                     <div class="card-body">
@@ -257,11 +264,15 @@
                                         <th>Mã danh mục</th>
                                         <th>Tên danh mục</th>
                                         <th>Số sản phẩm</th>
+                                        <th>Giá thấp nhất</th>
+                                        <th>Giá cao nhất</th>
+                                        <th>Tổng tồn kho</th>
+                                        <th>Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td colspan="3" class="text-center">
+                                        <td colspan="7" class="text-center">
                                             <div class="spinner-border text-warning" role="status">
                                                 <span class="visually-hidden">Đang tải...</span>
                                             </div>
@@ -417,10 +428,103 @@
                         <i class="fas fa-sync-alt me-1"></i>Làm mới
                     </button>
                 </div>
+                
+                <!-- Charts Controls -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Năm:</label>
+                                <select class="form-select" id="chartYear">
+                                    <option value="">Năm hiện tại</option>
+                                    <option value="2024">2024</option>
+                                    <option value="2023">2023</option>
+                                    <option value="2025">2025</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Loại biểu đồ:</label>
+                                <select class="form-select" id="chartType">
+                                    <option value="monthly">Doanh thu theo tháng</option>
+                                    <option value="yearly">Doanh thu theo năm</option>
+                                    <option value="projects">Top dự án</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button type="button" class="btn btn-primary me-2" onclick="updateStatisticsCharts()">
+                                    <i class="fas fa-chart-line me-1"></i>Cập nhật
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="resetStatisticsCharts()">
+                                    <i class="fas fa-refresh me-1"></i>Làm mới
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Container -->
                 <div class="row" id="statisticsContent">
-                    <div class="col-12 text-center">
-                        <div class="spinner-border text-secondary" role="status">
-                            <span class="visually-hidden">Đang tải...</span>
+                    <!-- Monthly Revenue Chart -->
+                    <div class="col-md-8 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-chart-line me-2"></i>Biểu đồ Doanh thu theo Tháng
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div style="position: relative; height: 300px;">
+                                    <canvas id="monthlyRevenueChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Distribution Chart -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-chart-pie me-2"></i>Phân bố Doanh thu
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div style="position: relative; height: 300px;">
+                                    <canvas id="revenueDistributionChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Yearly Comparison Chart -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-chart-bar me-2"></i>So sánh theo Năm
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div style="position: relative; height: 300px;">
+                                    <canvas id="yearlyComparisonChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Projects Chart -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-chart-horizontal-bar me-2"></i>Top 5 Dự án
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div style="position: relative; height: 300px;">
+                                    <canvas id="topProjectsChart"></canvas>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -735,6 +839,338 @@
     </div>
 </div>
 
+<!-- Category Modal -->
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="categoryModalLabel">Thêm danh mục</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="categoryForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="categoryMaDM" class="form-label">Mã danh mục <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="categoryMaDM" name="maDM" required maxlength="10">
+                        <div class="form-text">Tối đa 10 ký tự</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="categoryTenDM" class="form-label">Tên danh mục <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="categoryTenDM" name="tenDM" required maxlength="50">
+                        <div class="form-text">Tối đa 50 ký tự</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="saveCategoryBtn">
+                        <i class="fas fa-save me-1"></i>Lưu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Chart Functions -->
+<script>
+// Chart instances
+let monthlyRevenueChart = null;
+let revenueDistributionChart = null;
+let yearlyComparisonChart = null;
+let topProjectsChart = null;
+
+// ===== CHART FUNCTIONS =====
+
+function initializeStatisticsCharts() {
+    console.log('Initializing statistics charts...');
+    
+    setTimeout(function() {
+        createMonthlyRevenueChart();
+        createRevenueDistributionChart();
+        createYearlyComparisonChart();
+        createTopProjectsChart();
+        
+        // Load initial data
+        updateStatisticsCharts();
+    }, 500);
+}
+
+function updateStatisticsCharts() {
+    const year = $('#chartYear').val();
+    const chartType = $('#chartType').val();
+    
+    console.log('Updating statistics charts for year:', year, 'type:', chartType);
+    
+    // Update all charts
+    updateMonthlyRevenueChart(year);
+    updateRevenueDistributionChart();
+    updateYearlyComparisonChart();
+    updateTopProjectsChart();
+}
+
+function resetStatisticsCharts() {
+    $('#chartYear').val('');
+    $('#chartType').val('monthly');
+    updateStatisticsCharts();
+}
+
+function createMonthlyRevenueChart() {
+    const ctx = document.getElementById('monthlyRevenueChart');
+    if (!ctx) return;
+    
+    if (monthlyRevenueChart) {
+        monthlyRevenueChart.destroy();
+    }
+    
+    monthlyRevenueChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'],
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: [1000000, 1500000, 1200000, 1800000, 2000000, 1700000, 2200000, 2500000, 2100000, 1900000, 2300000, 2600000],
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return formatCurrency(value);
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createRevenueDistributionChart() {
+    const ctx = document.getElementById('revenueDistributionChart');
+    if (!ctx) return;
+    
+    if (revenueDistributionChart) {
+        revenueDistributionChart.destroy();
+    }
+    
+    revenueDistributionChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Đã thanh toán đủ', 'Đã cọc', 'Cọc 30%'],
+            datasets: [{
+                data: [60, 25, 15],
+                backgroundColor: [
+                    '#28a745',
+                    '#ffc107', 
+                    '#17a2b8'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function createYearlyComparisonChart() {
+    const ctx = document.getElementById('yearlyComparisonChart');
+    if (!ctx) return;
+    
+    if (yearlyComparisonChart) {
+        yearlyComparisonChart.destroy();
+    }
+    
+    yearlyComparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['2022', '2023', '2024', '2025'],
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: [50000000, 75000000, 90000000, 60000000],
+                backgroundColor: '#007bff',
+                borderColor: '#0056b3',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return formatCurrency(value);
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function createTopProjectsChart() {
+    const ctx = document.getElementById('topProjectsChart');
+    if (!ctx) return;
+    
+    if (topProjectsChart) {
+        topProjectsChart.destroy();
+    }
+    
+    topProjectsChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Dự án A', 'Dự án B', 'Dự án C', 'Dự án D', 'Dự án E'],
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: [15000000, 12000000, 10000000, 8000000, 6000000],
+                backgroundColor: [
+                    '#007bff',
+                    '#28a745',
+                    '#ffc107',
+                    '#dc3545',
+                    '#17a2b8'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return formatCurrency(value);
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateMonthlyRevenueChart(year) {
+    const params = new URLSearchParams();
+    if (year) params.append('year', year);
+    
+    $.get(`/Admin/GetRevenueByMonth?${params.toString()}`)
+        .done(function(response) {
+            if (response.success && monthlyRevenueChart) {
+                const data = response.data || [];
+                const revenues = new Array(12).fill(0);
+                
+                data.forEach(function(item) {
+                    if (item.thang >= 1 && item.thang <= 12) {
+                        revenues[item.thang - 1] = item.doanhThu || 0;
+                    }
+                });
+                
+                monthlyRevenueChart.data.datasets[0].data = revenues;
+                monthlyRevenueChart.update();
+                
+                console.log('Monthly chart updated with data:', revenues);
+            }
+        })
+        .fail(function(xhr, status, error) {
+            console.error('Failed to update monthly chart:', error);
+        });
+}
+
+function updateRevenueDistributionChart() {
+    // Using mock data for now
+    if (revenueDistributionChart) {
+        const mockData = [60, 25, 15];
+        revenueDistributionChart.data.datasets[0].data = mockData;
+        revenueDistributionChart.update();
+        console.log('Distribution chart updated');
+    }
+}
+
+function updateYearlyComparisonChart() {
+    $.get('/Admin/GetRevenueByYear')
+        .done(function(response) {
+            if (response.success && yearlyComparisonChart) {
+                const data = response.data || [];
+                const years = data.map(item => item.nam);
+                const revenues = data.map(item => item.doanhThu || 0);
+                
+                if (years.length > 0) {
+                    yearlyComparisonChart.data.labels = years;
+                    yearlyComparisonChart.data.datasets[0].data = revenues;
+                    yearlyComparisonChart.update();
+                }
+                
+                console.log('Yearly chart updated with data:', years, revenues);
+            }
+        })
+        .fail(function(xhr, status, error) {
+            console.error('Failed to update yearly chart:', error);
+        });
+}
+
+function updateTopProjectsChart() {
+    $.get('/Admin/GetRevenueByProjects')
+        .done(function(response) {
+            if (response.success && topProjectsChart) {
+                const data = response.data || [];
+                const top5 = data.slice(0, 5);
+                
+                if (top5.length > 0) {
+                    const projectNames = top5.map(item => item.tenDA || 'N/A');
+                    const revenues = top5.map(item => item.tongDoanhThu || 0);
+                    
+                    topProjectsChart.data.labels = projectNames;
+                    topProjectsChart.data.datasets[0].data = revenues;
+                    topProjectsChart.update();
+                }
+                
+                console.log('Top projects chart updated');
+            }
+        })
+        .fail(function(xhr, status, error) {
+            console.error('Failed to update top projects chart:', error);
+        });
+}
+</script>
+
 <!-- Admin JavaScript -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -850,29 +1286,126 @@ function loadSectionData(sectionName) {
 async function refreshUsers() {
     try {
         const response = await fetch('/Admin/GetUsers');
-        const users = await response.json();
+        const result = await response.json();
         
         const tbody = document.querySelector('#usersTable tbody');
         tbody.innerHTML = '';
         
-        users.forEach(user => {
-            const row = `
-                <tr>
-                    <td><span class="badge bg-primary">${user.ma}</span></td>
-                    <td>${user.hoTen || 'N/A'}</td>
-                    <td>${user.email || 'N/A'}</td>
-                    <td>${user.tenDangNhap || 'N/A'}</td>
-                    <td><span class="badge ${user.quyen === 'Admin' ? 'bg-danger' : 'bg-success'}">${user.quyen || 'Customer'}</span></td>
-                    <td>${user.diaChi || 'N/A'}</td>
-                    <td>${user.sdt || 'N/A'}</td>
-                </tr>
-            `;
-            tbody.innerHTML += row;
-        });
+        if (result.success && result.data) {
+            result.data.forEach(user => {
+                const row = `
+                    <tr>
+                        <td><span class="badge bg-primary">${user.ma}</span></td>
+                        <td>${user.hoTen || 'N/A'}</td>
+                        <td>${user.email || 'N/A'}</td>
+                        <td>${user.tenDangNhap || 'N/A'}</td>
+                        <td><span class="badge ${user.quyen === 'Admin' ? 'bg-danger' : 'bg-success'}">${user.quyen || 'Customer'}</span></td>
+                        <td>
+                            <span class="${user.trangThaiClass}" id="status-${user.ma}">
+                                ${user.trangThaiHienThi}
+                            </span>
+                        </td>
+                        <td>${user.diaChi || 'N/A'}</td>
+                        <td>${user.sdt || 'N/A'}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                ${user.isActive ? 
+                                    `<button class="btn btn-sm btn-outline-danger update-user-status-btn" 
+                                             data-ma-nguoi-dung="${user.ma}" 
+                                             data-trang-thai="KhongHoatDong" 
+                                             title="Vô hiệu hóa">
+                                        <i class="fas fa-ban"></i>
+                                    </button>` :
+                                    `<button class="btn btn-sm btn-outline-success update-user-status-btn" 
+                                             data-ma-nguoi-dung="${user.ma}" 
+                                             data-trang-thai="HoatDong" 
+                                             title="Kích hoạt">
+                                        <i class="fas fa-check"></i>
+                                    </button>`
+                                }
+                                <button class="btn btn-sm btn-outline-info view-user-details-btn" 
+                                        data-ma-nguoi-dung="${user.ma}" 
+                                        title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        } else {
+            tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger">Lỗi tải dữ liệu: ' + (result.message || 'Unknown error') + '</td></tr>';
+        }
     } catch (error) {
         console.error('Error loading users:', error);
+        const tbody = document.querySelector('#usersTable tbody');
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger">Lỗi kết nối server</td></tr>';
     }
 }
+
+// Function to update user status
+async function updateUserStatus(maNguoiDung, trangThai) {
+    try {
+        const actionText = trangThai === 'HoatDong' ? 'kích hoạt' : 'vô hiệu hóa';
+        
+        if (!confirm(`Bạn có chắc chắn muốn ${actionText} tài khoản này?`)) {
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('maNguoiDung', maNguoiDung);
+        formData.append('trangThai', trangThai);
+
+        const response = await fetch('/Admin/UpdateUserStatus', {
+            method: 'POST',
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            // Update the status badge in the table
+            const statusElement = document.getElementById(`status-${maNguoiDung}`);
+            if (statusElement) {
+                statusElement.className = result.data.trangThaiClass;
+                statusElement.textContent = result.data.trangThaiHienThi;
+            }
+
+            // Refresh the entire users table to update action buttons
+            refreshUsers();
+
+            // Show success message
+            alert(result.message);
+        } else {
+            alert('Lỗi: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error updating user status:', error);
+        alert('Có lỗi xảy ra khi cập nhật trạng thái người dùng!');
+    }
+}
+
+// Function to view user details (placeholder)
+function viewUserDetails(maNguoiDung) {
+    alert(`Xem chi tiết người dùng: ${maNguoiDung}\n(Tính năng này sẽ được phát triển sau)`);
+}
+
+// Add event listeners for user management buttons
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.update-user-status-btn')) {
+        const btn = e.target.closest('.update-user-status-btn');
+        const maNguoiDung = btn.getAttribute('data-ma-nguoi-dung');
+        const trangThai = btn.getAttribute('data-trang-thai');
+        updateUserStatus(maNguoiDung, trangThai);
+    }
+    
+    if (e.target.closest('.view-user-details-btn')) {
+        const btn = e.target.closest('.view-user-details-btn');
+        const maNguoiDung = btn.getAttribute('data-ma-nguoi-dung');
+        viewUserDetails(maNguoiDung);
+    }
+});
 
 async function refreshProducts() {
     try {
@@ -922,32 +1455,179 @@ async function refreshProducts() {
 
 async function refreshCategories() {
     try {
-        const response = await fetch('/Admin/GetCategories');
-        const categories = await response.json();
+        const response = await fetch('/Admin/GetCategoriesWithDetails');
+        const result = await response.json();
         
         const tbody = document.querySelector('#categoriesTable tbody');
         tbody.innerHTML = '';
         
-        // Get product count for each category
-        const productsResponse = await fetch('/Admin/GetProducts');
-        const products = await productsResponse.json();
-        
-        categories.forEach(category => {
-            const productCount = products.filter(p => p.maDM === category.maDM).length;
-            
-            const row = `
-                <tr>
-                    <td><span class="badge bg-warning">${category.maDM}</span></td>
-                    <td>${category.tenDM}</td>
-                    <td><span class="badge bg-info">${productCount}</span></td>
-                </tr>
-            `;
-            tbody.innerHTML += row;
-        });
+        if (result.success && result.data) {
+            result.data.forEach(category => {
+                const row = `
+                    <tr>
+                        <td><span class="badge bg-warning">${category.maDM}</span></td>
+                        <td>${category.tenDM}</td>
+                        <td><span class="badge bg-info">${category.soSanPham}</span></td>
+                        <td>${category.giaThapNhat > 0 ? formatCurrency(category.giaThapNhat) : 'N/A'}</td>
+                        <td>${category.giaCaoNhat > 0 ? formatCurrency(category.giaCaoNhat) : 'N/A'}</td>
+                        <td><span class="badge bg-secondary">${category.tongTonKho}</span></td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-sm btn-outline-primary edit-category-btn" 
+                                        data-ma-dm="${category.maDM}" 
+                                        title="Sửa">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-category-btn" 
+                                        data-ma-dm="${category.maDM}" 
+                                        data-ten-dm="${category.tenDM}" 
+                                        data-so-san-pham="${category.soSanPham}" 
+                                        title="Xóa">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        } else {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Không có dữ liệu</td></tr>';
+        }
     } catch (error) {
         console.error('Error loading categories:', error);
+        const tbody = document.querySelector('#categoriesTable tbody');
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Có lỗi xảy ra khi tải dữ liệu</td></tr>';
     }
 }
+
+// Category management functions
+function showAddCategoryModal() {
+    document.getElementById('categoryModalLabel').textContent = 'Thêm danh mục';
+    document.getElementById('categoryForm').reset();
+    document.getElementById('categoryMaDM').readOnly = false;
+    document.getElementById('saveCategoryBtn').innerHTML = '<i class="fas fa-save me-1"></i>Thêm';
+    
+    const modal = new bootstrap.Modal(document.getElementById('categoryModal'));
+    modal.show();
+}
+
+async function editCategory(maDM) {
+    try {
+        const response = await fetch(`/Admin/GetCategoryDetails?maDM=${maDM}`);
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            document.getElementById('categoryModalLabel').textContent = 'Sửa danh mục';
+            document.getElementById('categoryMaDM').value = result.data.maDM;
+            document.getElementById('categoryTenDM').value = result.data.tenDM;
+            document.getElementById('categoryMaDM').readOnly = true;
+            document.getElementById('saveCategoryBtn').innerHTML = '<i class="fas fa-save me-1"></i>Cập nhật';
+            
+            const modal = new bootstrap.Modal(document.getElementById('categoryModal'));
+            modal.show();
+        } else {
+            alert('Không thể tải thông tin danh mục!');
+        }
+    } catch (error) {
+        console.error('Error loading category details:', error);
+        alert('Có lỗi xảy ra khi tải thông tin danh mục!');
+    }
+}
+
+async function deleteCategory(maDM, tenDM, soSanPham) {
+    if (soSanPham > 0) {
+        alert(`Không thể xóa danh mục "${tenDM}" vì còn ${soSanPham} sản phẩm đang sử dụng!`);
+        return;
+    }
+    
+    if (!confirm(`Bạn có chắc chắn muốn xóa danh mục "${tenDM}"?`)) {
+        return;
+    }
+    
+    try {
+        const formData = new FormData();
+        formData.append('maDM', maDM);
+        
+        const response = await fetch('/Admin/DeleteCategory', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert(result.message);
+            refreshCategories();
+        } else {
+            alert(result.message || 'Có lỗi xảy ra khi xóa danh mục!');
+        }
+    } catch (error) {
+        console.error('Error deleting category:', error);
+        alert('Có lỗi xảy ra khi xóa danh mục!');
+    }
+}
+
+// Category form submission
+document.addEventListener('DOMContentLoaded', function() {
+    const categoryForm = document.getElementById('categoryForm');
+    if (categoryForm) {
+        categoryForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const maDM = document.getElementById('categoryMaDM').value.trim();
+            const tenDM = document.getElementById('categoryTenDM').value.trim();
+            const isEdit = document.getElementById('categoryMaDM').readOnly;
+            
+            if (!maDM || !tenDM) {
+                alert('Vui lòng nhập đầy đủ thông tin!');
+                return;
+            }
+            
+            try {
+                const formData = new FormData();
+                formData.append('maDM', maDM);
+                formData.append('tenDM', tenDM);
+                
+                const url = isEdit ? '/Admin/UpdateCategory' : '/Admin/CreateCategory';
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(result.message);
+                    bootstrap.Modal.getInstance(document.getElementById('categoryModal')).hide();
+                    refreshCategories();
+                } else {
+                    alert(result.message || 'Có lỗi xảy ra!');
+                }
+            } catch (error) {
+                console.error('Error saving category:', error);
+                alert('Có lỗi xảy ra khi lưu danh mục!');
+            }
+        });
+    }
+    
+    // Event listeners for category buttons
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.edit-category-btn')) {
+            const btn = e.target.closest('.edit-category-btn');
+            const maDM = btn.getAttribute('data-ma-dm');
+            editCategory(maDM);
+        }
+        
+        if (e.target.closest('.delete-category-btn')) {
+            const btn = e.target.closest('.delete-category-btn');
+            const maDM = btn.getAttribute('data-ma-dm');
+            const tenDM = btn.getAttribute('data-ten-dm');
+            const soSanPham = parseInt(btn.getAttribute('data-so-san-pham'));
+            deleteCategory(maDM, tenDM, soSanPham);
+        }
+    });
+});
 
 async function refreshProjects() {
     try {
@@ -1101,94 +1781,23 @@ async function refreshOrders() {
 
 async function refreshStatistics() {
     try {
-        const response = await fetch('/Admin/GetStatistics');
-        const stats = await response.json();
+        console.log('Refreshing statistics...');
         
-        const content = document.getElementById('statisticsContent');
-        content.innerHTML = `
-            <div class="col-md-3 mb-4">
-                <div class="card">
-                    <div class="card-header bg-primary text-white">
-                        <h6 class="mb-0"><i class="fas fa-users me-2"></i>Người dùng</h6>
-                    </div>
-                    <div class="card-body text-center">
-                        <div class="h4 text-primary">${stats.userStats.total}</div>
-                        <div class="small text-muted">Tổng số</div>
-                        <hr>
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="h6 text-danger">${stats.userStats.admins}</div>
-                                <div class="small">Admin</div>
-                            </div>
-                            <div class="col-6">
-                                <div class="h6 text-success">${stats.userStats.customers}</div>
-                                <div class="small">Khách hàng</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-4">
-                <div class="card">
-                    <div class="card-header bg-success text-white">
-                        <h6 class="mb-0"><i class="fas fa-box me-2"></i>Sản phẩm</h6>
-                    </div>
-                    <div class="card-body text-center">
-                        <div class="h4 text-success">${stats.productStats.total}</div>
-                        <div class="small text-muted">Tổng số</div>
-                        <hr>
-                        <div class="product-categories">
-                            ${stats.productStats.byCategory.slice(0, 3).map(cat => `
-                                <div class="d-flex justify-content-between mb-1">
-                                    <span class="small">${cat.category}</span>
-                                    <span class="badge bg-success">${cat.count}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-4">
-                <div class="card">
-                    <div class="card-header bg-info text-white">
-                        <h6 class="mb-0"><i class="fas fa-project-diagram me-2"></i>Dự án</h6>
-                    </div>
-                    <div class="card-body text-center">
-                        <div class="h4 text-info">${stats.projectStats.total}</div>
-                        <div class="small text-muted">Tổng số</div>
-                        <hr>
-                        <div class="project-categories">
-                            ${stats.projectStats.byCategory.slice(0, 3).map(cat => `
-                                <div class="d-flex justify-content-between mb-1">
-                                    <span class="small">${cat.category}</span>
-                                    <span class="badge bg-info">${cat.count}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-4">
-                <div class="card">
-                    <div class="card-header bg-warning text-white">
-                        <h6 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Đơn hàng</h6>
-                    </div>
-                    <div class="card-body text-center">
-                        <div class="h4 text-warning">${stats.orderStats.total}</div>
-                        <div class="small text-muted">Tổng số</div>
-                        <hr>
-                        <div class="h6 text-success">${formatCurrency(stats.orderStats.totalRevenue)}</div>
-                        <div class="small text-muted">Doanh thu</div>
-                    </div>
-                </div>
-            </div>
-        `;
+        // Initialize charts if not already done
+        if (!monthlyRevenueChart) {
+            initializeStatisticsCharts();
+        } else {
+            // Just update existing charts
+            updateStatisticsCharts();
+        }
+        
+        console.log('Statistics refreshed successfully');
     } catch (error) {
-        console.error('Error loading statistics:', error);
+        console.error('Error refreshing statistics:', error);
     }
 }
 
-// Utility functions
+// Utility functions (already exist below, keeping them)
 function formatCurrency(amount) {
     return new Intl.NumberFormat('vi-VN', {
         style: 'currency',
@@ -1668,9 +2277,7 @@ async function showAddProductModal() {
     
     // Load all dropdowns
     await Promise.all([
-        loadCategories(),
-        loadBrands(),
-        loadCountries()
+        loadCategories()
     ]);
     
     // Show modal
@@ -1701,9 +2308,7 @@ async function editProduct(maSP) {
             
             // Load all dropdowns first
             await Promise.all([
-                loadCategories(),
-                loadBrands(),
-                loadCountries()
+                loadCategories()
             ]);
             
             // Fill form
@@ -1813,43 +2418,7 @@ async function loadCategories() {
     }
 }
 
-async function loadBrands() {
-    try {
-        const response = await fetch('/Admin/GetBrands');
-        const brands = await response.json();
-        
-        const select = document.getElementById('maTH');
-        select.innerHTML = '<option value="">Chọn thương hiệu...</option>';
-        
-        brands.forEach(brand => {
-            const option = document.createElement('option');
-            option.value = brand.maTH;
-            option.textContent = brand.tenTH;
-            select.appendChild(option);
-        });
-    } catch (error) {
-        console.error('Error loading brands:', error);
-    }
-}
 
-async function loadCountries() {
-    try {
-        const response = await fetch('/Admin/GetCountries');
-        const countries = await response.json();
-        
-        const select = document.getElementById('maNuocSX');
-        select.innerHTML = '<option value="">Chọn nước sản xuất...</option>';
-        
-        countries.forEach(country => {
-            const option = document.createElement('option');
-            option.value = country.maNuocSX;
-            option.textContent = country.tenNuocSX;
-            select.appendChild(option);
-        });
-    } catch (error) {
-        console.error('Error loading countries:', error);
-    }
-}
 
 // Handle form submission
 document.getElementById('productForm').addEventListener('submit', async function(e) {

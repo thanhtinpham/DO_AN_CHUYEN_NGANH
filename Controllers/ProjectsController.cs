@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WEBSITE_QLVLXD.Models;
+using Microsoft.Data.SqlClient;
+using System.Data;
 
 namespace WEBSITE_QLVLXD.Controllers
 {
@@ -346,6 +348,10 @@ namespace WEBSITE_QLVLXD.Controllers
                     return NotFound();
                 }
 
+                // Lấy danh sách sản phẩm liên quan từ stored procedure
+                var relatedProducts = await GetRelatedProductsByProject(id);
+                ViewBag.RelatedProducts = relatedProducts;
+
                 return View(project);
             }
             catch (Exception ex)
@@ -430,6 +436,60 @@ namespace WEBSITE_QLVLXD.Controllers
             {
                 // Ignore errors when deleting files
             }
+        }
+
+        /// <summary>
+        /// Lấy danh sách sản phẩm liên quan từ dự án
+        /// </summary>
+        private async Task<List<RelatedProduct>> GetRelatedProductsByProject(string projectId)
+        {
+            var relatedProducts = new List<RelatedProduct>();
+            
+            try
+            {
+                using var command = _context.Database.GetDbConnection().CreateCommand();
+                command.CommandText = "GetRelatedProductsByProject";
+                command.CommandType = CommandType.StoredProcedure;
+                
+                var parameter = command.CreateParameter();
+                parameter.ParameterName = "@MaDA";
+                parameter.Value = projectId;
+                command.Parameters.Add(parameter);
+
+                await _context.Database.OpenConnectionAsync();
+                
+                using var reader = await command.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    relatedProducts.Add(new RelatedProduct
+                    {
+                        MaSP = reader.GetString("MaSP"),
+                        TenSP = reader.GetString("TenSP"),
+                        HinhAnh = reader.IsDBNull("HinhAnh") ? null : reader.GetString("HinhAnh"),
+                        GiaXuat = reader.IsDBNull("GiaXuat") ? null : reader.GetDouble("GiaXuat"),
+                        DonViTinh = reader.IsDBNull("DonViTinh") ? null : reader.GetString("DonViTinh"),
+                        SoLuongTon = reader.IsDBNull("SoLuongTon") ? null : reader.GetInt32("SoLuongTon"),
+                        MoTa = reader.IsDBNull("MoTaSP") ? null : reader.GetString("MoTaSP"),
+                        TenDanhMuc = reader.IsDBNull("TenDanhMuc") ? null : reader.GetString("TenDanhMuc"),
+                        TenNuocSanXuat = reader.IsDBNull("TenNuocSanXuat") ? null : reader.GetString("TenNuocSanXuat"),
+                        TongSoLuongDat = reader.GetInt32("TongSoLuongDat"),
+                        TongGiaTriDat = reader.IsDBNull("TongGiaTriDat") ? null : reader.GetDouble("TongGiaTriDat"),
+                        SoLanDat = reader.GetInt32("SoLanDat"),
+                        LanDatGanNhat = reader.IsDBNull("LanDatGanNhat") ? null : reader.GetDateTime("LanDatGanNhat")
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log error if needed
+                Console.WriteLine($"Error getting related products: {ex.Message}");
+            }
+            finally
+            {
+                await _context.Database.CloseConnectionAsync();
+            }
+
+            return relatedProducts;
         }
 
         #endregion

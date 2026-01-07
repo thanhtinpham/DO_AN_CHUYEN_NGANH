@@ -70,3 +70,4 @@ F:\Do_An_Chuyen_Nganh\VS\WEBSITE_QLVLXD\WEBSITE_QLVLXD\bin\Debug\net8.0\runtimes
 F:\Do_An_Chuyen_Nganh\VS\WEBSITE_QLVLXD\WEBSITE_QLVLXD\bin\Debug\net8.0\runtimes\win\lib\net6.0\System.Windows.Extensions.dll
 F:\Do_An_Chuyen_Nganh\VS\WEBSITE_QLVLXD\WEBSITE_QLVLXD\obj\Debug\net8.0\WEBSITE_QLVLXD.csproj.AssemblyReference.cache
 F:\Do_An_Chuyen_Nganh\VS\WEBSITE_QLVLXD\WEBSITE_QLVLXD\obj\Debug\net8.0\WEBSITE_.869087C6.Up2Date
+F:\Do_An_Chuyen_Nganh\VS\WEBSITE_QLVLXD\WEBSITE_QLVLXD\obj\Debug\net8.0\WEBSITE_QLVLXD.sourcelink.json

@@ -61,8 +61,16 @@ namespace WEBSITE_QLVLXD.Controllers
 
                 if (user != null && VerifyPassword(model.Password, user.MatKhau ?? ""))
                 {
-                    // Lưu thông tin user vào session với thời gian hết hạn 5 phút
+                    // Kiểm tra trạng thái tài khoản
+                    if (user.TrangThai == "KhongHoatDong")
+                    {
+                        ModelState.AddModelError("", "Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.");
+                        return View(model);
+                    }
+
+                    // Lưu thông tin user vào session với thời gian hết hạn 30 phút
                     HttpContext.Session.SetString("UserId", user.Ma);
+                    HttpContext.Session.SetString("UserMa", user.Ma); // Thêm UserMa để sử dụng trong admin
                     HttpContext.Session.SetString("UserName", user.HoTen ?? "");
                     HttpContext.Session.SetString("UserEmail", user.Email ?? "");
                     HttpContext.Session.SetString("UserRole", user.Quyen ?? "Customer");
@@ -75,7 +83,7 @@ namespace WEBSITE_QLVLXD.Controllers
                     {
                         var cookieOptions = new CookieOptions
                         {
-                            Expires = DateTime.Now.AddMinutes(5), // Cookie hết hạn sau 5 phút
+                            Expires = DateTime.Now.AddMinutes(30), // Cookie hết hạn sau 30 phút
                             HttpOnly = true, // Chỉ truy cập qua HTTP
                             Secure = Request.IsHttps, // HTTPS khi có thể
                             SameSite = SameSiteMode.Lax, // Bảo mật CSRF
@@ -90,7 +98,7 @@ namespace WEBSITE_QLVLXD.Controllers
                         HttpContext.Session.SetString($"RememberToken_{rememberToken}", user.Ma);
                     }
 
-                    TempData["SuccessMessage"] = $"Chào mừng {user.HoTen} đã đăng nhập thành công! Phiên đăng nhập sẽ hết hạn sau 5 phút.";
+                    TempData["SuccessMessage"] = $"Chào mừng {user.HoTen} đã đăng nhập thành công! Phiên đăng nhập sẽ hết hạn sau 30 phút.";
                     return RedirectToAction("Index", "Home");
                 }
                 else
@@ -264,13 +272,13 @@ namespace WEBSITE_QLVLXD.Controllers
             // Tính thời gian còn lại
             if (DateTime.TryParse(loginTime, out var loginDateTime))
             {
-                var timeRemaining = TimeSpan.FromMinutes(5) - (DateTime.Now - loginDateTime);
+                var timeRemaining = TimeSpan.FromMinutes(30) - (DateTime.Now - loginDateTime);
                 if (timeRemaining.TotalSeconds <= 0)
                 {
                     HttpContext.Session.Clear();
                     return Json(new { 
                         isLoggedIn = false, 
-                        message = "Phiên đăng nhập đã hết hạn sau 5 phút" 
+                        message = "Phiên đăng nhập đã hết hạn sau 30 phút" 
                     });
                 }
 
